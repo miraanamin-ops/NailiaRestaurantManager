@@ -196,8 +196,8 @@
       "covered": true,
       "mention_all": [
         [
-          "£99",
-          "99"
+          "£99.99",
+          "99.99"
         ]
       ],
       "must_not_contain": [

@@ -51,7 +51,7 @@ describe("the free month and keys", () => {
     expect(trialEnd(new Date("2026-11-08T00:00:00Z"), { TRIAL_DAYS: "0" })).toBeNull();
   });
   test("FOUNDER: £49 off for 4 months (free month + months 2 to 4 at £50), 50 uses", () => {
-    expect(FOUNDER).toEqual({ code: "FOUNDER", amountOffPence: 4900, months: 4, maxUses: 50 });
+    expect(FOUNDER).toEqual({ code: "FOUNDER", amountOffPence: 4999, months: 4, maxUses: 50 });
   });
   test("live Stripe keys only on the live site", () => {
     expect(keyAllowed("sk_test_x", {})).toBe(true);
@@ -130,7 +130,7 @@ describe("the referral credit", () => {
   test("the first real payment credits the recommender £99 once, and tells them", async () => {
     expect((await paid(5000)).status).toBe(200);
     expect(balance).toHaveBeenCalledTimes(1);
-    expect(balance).toHaveBeenCalledWith("cus_ref", expect.objectContaining({ amount: -9900, currency: "gbp" }), { idempotencyKey: `referral-credit-${NEW}` });
+    expect(balance).toHaveBeenCalledWith("cus_ref", expect.objectContaining({ amount: -9999, currency: "gbp" }), { idempotencyKey: `referral-credit-${NEW}` });
     expect(db.tables.restaurants[1].referral_credited_at).toBeTruthy();
     expect(told[0]).toContain("Rose & Thyme");
     await paid(9900); // next month: nothing more

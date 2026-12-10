@@ -27,7 +27,7 @@ describe("landing page copy", () => {
   });
 
   test("trial length and price are filled in", () => {
-    expect(fill(site.hero.note, { price: 99 })).toBe("First month free, then £99 a month. No contract, no setup fee.");
-    expect(strings(site).map((s) => fill(s, { price: 99 })).filter((s) => /\{(days|price)\}/.test(s))).toEqual([]);
+    expect(fill(site.hero.note, { price: 99.99 })).toBe("First month free, then £99.99 a month. No contract, no setup fee.");
+    expect(strings(site).map((s) => fill(s, { price: 99.99 })).filter((s) => /\{(days|price)\}/.test(s))).toEqual([]);
   });
 });

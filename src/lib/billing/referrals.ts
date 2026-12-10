@@ -40,7 +40,7 @@ export async function findReferrer(typed: string): Promise<Referral | null> {
 }
 
 // A paid invoice for a recommended restaurant: its recommender gets one month
-// free (a £99 credit on their Stripe balance), once. Called by the webhook on
+// free (a £99.99 credit on their Stripe balance), once. Called by the webhook on
 // invoice.paid. A recommender with no Stripe billing (exempt or pilot) can't get
 // a credit automatically: the builder is told to sort it out by hand.
 // The app's store subscriptions (billing/store-webhook.ts) pass their first paid month the same way.
@@ -71,7 +71,7 @@ export async function creditReferralIfDue(r: Restaurant & { referred_by?: string
     await db.from("restaurants").update({ referral_credited_at: null }).eq("id", r.id);
     throw err;
   }
-  await logAction({ restaurantId: referrer.id, actor: "stripe", action: "billing", detail: `Free month credited (£99): ${r.name} joined on their recommendation`, data: { referred: r.id, invoice: invoice.id } });
+  await logAction({ restaurantId: referrer.id, actor: "stripe", action: "billing", detail: `Free month credited (£99.99): ${r.name} joined on their recommendation`, data: { referred: r.id, invoice: invoice.id } });
   await logAction({ restaurantId: r.id, actor: "stripe", action: "billing", detail: `First payment: ${referrer.name}, who recommended DinerAI, got their free month`, data: { referrer: referrer.id } });
   const { ownerChannel } = await import("@/lib/followups");
   const channel = ownerChannel(referrer);

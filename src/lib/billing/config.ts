@@ -5,13 +5,15 @@
 //   STRIPE_SECRET_KEY      a restricted key (rk_...) is best. Live keys only work on the live site
 //                          (VERCEL_ENV=production); previews and local copies refuse them.
 //   STRIPE_WEBHOOK_SECRET  whsec_... from the webhook endpoint in Stripe
-//   STRIPE_PRICE_ID        price_... the £99 a month price (VAT included; scripts/stripe-setup.mjs makes it)
+//   STRIPE_PRICE_ID        price_... the £99.99 a month price (VAT included; scripts/stripe-setup.mjs makes it)
 //   TRIAL_DAYS             only for testing: a trial of this many days instead of one calendar month
 //   PUBLIC_SIGNUP          "true" opens paid sign-up on the live site; until then it's invite-only there
 
 // The monthly price shown on the site. Stripe charges whatever STRIPE_PRICE_ID says,
-// so keep the two the same.
-export const PRICE_GBP = 99;
+// so keep the two the same. £99.99 everywhere (the owner's call, 10 Dec 2026, to match
+// the App Store, which has no £99.00). Use PRICE_PENCE for sums, never PRICE_GBP * 100.
+export const PRICE_GBP = 99.99;
+export const PRICE_PENCE = 9999;
 
 // The free trial: one calendar month (the owner's call, 8 Nov 2026: a full month
 // of value before the first charge). TRIAL_DAYS overrides it, for testing only.
@@ -36,10 +38,10 @@ export function trialEnd(now: Date, env: Record<string, string | undefined> = pr
   return end;
 }
 
-// The founder offer (scripts/stripe-setup.mjs makes it in Stripe): the free month,
-// then the first three paid months at £50. Stripe counts a coupon's months from
+// The founder offer, website sign-ups only (scripts/stripe-setup.mjs makes it in
+// Stripe): the free month, then the first three paid months at £50 (£49.99 off £99.99). Stripe counts a coupon's months from
 // the day it's applied, free month included, so it lasts 4 months. 50 uses.
-export const FOUNDER = { code: "FOUNDER", amountOffPence: 4900, months: 4, maxUses: 50 };
+export const FOUNDER = { code: "FOUNDER", amountOffPence: 4999, months: 4, maxUses: 50 };
 
 // The terms an owner ticks at sign-up (the "Last updated" date on /terms), and the
 // privacy notice and data processing agreement ticked with them (/privacy, /dpa).
@@ -73,8 +75,8 @@ export function publicSignupOpen(env: Record<string, string | undefined> = proce
 }
 
 // The app (step 50, phase 4): paying is an App Store / Google Play subscription
-// through RevenueCat (decision A). Same £99 a month and first month free, set up in
-// the stores; FOUNDER is an Apple offer code and a Google developer offer.
+// through RevenueCat (decision A). Same £99.99 a month and first month free, set up in
+// the stores; no FOUNDER in the stores (the owner's call, 10 Dec 2026).
 //   REVENUECAT_WEBHOOK_SECRET  the webhook's HMAC signing secret (RevenueCat > Integrations > Webhooks)
 //   REVENUECAT_ENTITLEMENT     the entitlement that means "paid" (default "dinerai")
 export const APP_ENTITLEMENT = (env: Record<string, string | undefined> = process.env) => env.REVENUECAT_ENTITLEMENT || "dinerai";

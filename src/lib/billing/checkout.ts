@@ -30,7 +30,7 @@ export async function ensureStripeCustomer(r: Restaurant): Promise<string> {
   return row?.stripe_customer_id ?? customer.id;
 }
 
-// A Checkout page for the £99 a month subscription with the free month.
+// A Checkout page for the £99.99 a month subscription with the free month.
 // The card is collected now; the first charge is when the trial ends. Owners can
 // type a promotion code (FOUNDER) on Stripe's page.
 export async function createTrialCheckout(r: Restaurant, base: string): Promise<string> {

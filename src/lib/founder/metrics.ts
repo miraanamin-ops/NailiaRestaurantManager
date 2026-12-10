@@ -180,7 +180,7 @@ export function mrr(clients: { standing: string; payments: HistoryRow[] }[], now
       afterFees += listPricePence;
     }
   }
-  // £99 includes 20% VAT: a sixth of it is VAT.
+  // £99.99 includes 20% VAT: a sixth of it is VAT.
   return { pence, afterFeesPence: afterFees, vatPence: Math.round(pence / 6), estimated };
 }
 

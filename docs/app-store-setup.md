@@ -42,8 +42,8 @@ App Store Connect > Apps > DinerAI > **Monetization > Subscriptions** >
 Subscription Groups **+** > Reference name `DinerAI` > Create >
 in the group, **Create** > Reference name `DinerAI monthly`, Product ID `dinerai_monthly` >
 Create > Subscription Duration **1 month** > Save >
-**Subscription Prices** > Add > Country **United Kingdom**, currency GBP, price **£99.00**
-(or the nearest Apple offers; Apple's prices include VAT, like the website's £99) > Next >
+**Subscription Prices** > Add > Country **United Kingdom**, currency GBP, price **£99.99**
+(Apple has no £99.00; Apple's prices include VAT, like the website's, which is £99.99 too) > Next >
 let Apple fill the other countries > Confirm >
 **Localization** > English (UK): display name `DinerAI`, description
 `Your restaurant's AI manager, every month` > Save >
@@ -56,7 +56,7 @@ Same subscription > Subscription Prices > **View all Subscription Pricing** >
 date > **Free** > Duration **1 month** > Confirm.
 
 **1f. No offer code on iPhone** (your call, 12 Nov 2026): FOUNDER isn't offered on
-iPhone. Everyone gets the free month, then £99 a month. Nothing to set up here.
+iPhone. Everyone gets the free month, then £99.99 a month. Nothing to set up here.
 
 **1g. The 15% rate (Small Business Program)**
 developer.apple.com/app-store/small-business-program > **Enroll** (Account Holder only) >
@@ -87,7 +87,7 @@ first: Google only lets you create subscriptions after an app has a build.
 Play Console > DinerAI > **Monetize with Play > Products > Subscriptions** > Create
 subscription > Product ID `dinerai_monthly`, name `DinerAI` > Create >
 **Add base plan** > Base plan ID `monthly`, **Auto-renewing**, billing period **1 month**,
-grace period 7 days > **Set prices** > United Kingdom **£99.00** > Update > Save >
+grace period 7 days > **Set prices** > United Kingdom **£99.99** > Update > Save >
 **Activate**.
 
 **2c. The free month (everyone)**
@@ -95,7 +95,7 @@ Same base plan > **Add offer** > Offer ID `free-month` > Eligibility **New custo
 acquisition** (never had this subscription) > **Add phase** > Free trial, **1 month** >
 Save > Activate.
 
-**2d. FOUNDER (developer-determined offer)**
+**2d. FOUNDER (developer-determined offer): NOT USED** (decided 10 Dec 2026: website only)
 Google Play has no discount codes (its promo codes only give free time), so the app checks
 FOUNDER with our server (50 places, kept in our database) and then buys this offer:
 Same base plan > **Add offer** > Offer ID `founder` > Eligibility **Developer determined**
@@ -201,7 +201,8 @@ More (the demo restaurant itself can't be deleted)."
 
 ## FOUNDER in the app (decided 12 Nov 2026)
 
-iPhone: no offer code; the free month, then £99 a month (Apple can't combine an offer
+iPhone: no offer code; the free month, then £99.99 a month (Apple can't combine an offer
 code with the free month, and owners don't see whether they were among the first 50).
-Android: FOUNDER works as on the website (free month, then 3 months at £50), through
-Google's developer-determined offer (2d). Say if Android should drop it too.
+Android: no FOUNDER either (the owner's call, 10 Dec 2026): section 2d was not set up, and the
+app's "I have an offer code" button comes out in phase 6. FOUNDER is for website sign-ups only
+(Stripe: free month, then 3 months at £50, then £99.99).

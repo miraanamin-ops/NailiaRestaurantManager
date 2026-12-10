@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { PageSkeleton } from "@/components/app-shell";
 import { logAction } from "@/lib/audit";
-import { PRICE_GBP } from "@/lib/billing/config";
+import { PRICE_GBP, PRICE_PENCE } from "@/lib/billing/config";
 import { canSkipCoolingOff, closeRefused } from "@/lib/closure-rules";
 import { requireFounder } from "@/lib/founder/access";
 import { loadClient } from "@/lib/founder/client";
@@ -215,7 +215,7 @@ async function ClientBody({ params, searchParams }: Pick<PageProps<"/admin/clien
               <div className="text-[12px] text-[#a3a99d]">all time</div>
             </div>
             <div>
-              <div className="text-[22px] font-semibold text-[#edefe8]">{pounds(lastPaid?.amount_pence ?? (["active", "past_due"].includes(c.standing) ? PRICE_GBP * 100 : 0))}</div>
+              <div className="text-[22px] font-semibold text-[#edefe8]">{pounds(lastPaid?.amount_pence ?? (["active", "past_due"].includes(c.standing) ? PRICE_PENCE : 0))}</div>
               <div className="text-[12px] text-[#a3a99d]">they pay a month</div>
             </div>
           </div>

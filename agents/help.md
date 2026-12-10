@@ -482,14 +482,14 @@ REFER · HELP
 
 - **Log in** at app.dinerai.co.uk with your email and password. Forgot it? Tap **Forgot your
   password?** on the login page and we email you a link to set a new one.
-- **Plan**: £99 a month. **Settings**, then **Customers and account**, then **Plan and
+- **Plan**: £99.99 a month. **Settings**, then **Customers and account**, then **Plan and
   billing** shows your plan. During the pilot, billing questions go to the DinerAI team
   and we'll come back to you.
-- **Free trial**: your first month is free. Your card is taken at sign-up and the first £99
+- **Free trial**: your first month is free. Your card is taken at sign-up and the first £99.99
   is charged on the same date the next month. Cancel before then and you pay nothing.
 - **Recommend a restaurant**: send **REFER** (or see **Recommend a restaurant** in
   Settings) for your code and link. When a restaurant signs up with it and pays its first
-  month, you get a month free (£99 off your next bill). There's no limit.
+  month, you get a month free (£99.99 off your next bill). There's no limit.
 - **Closing your account**: ask us and we'll send you a full export of your data, then
   delete everything (after a 24-hour cooling-off period).
 

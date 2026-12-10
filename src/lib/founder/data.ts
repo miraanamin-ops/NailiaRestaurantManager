@@ -1,6 +1,6 @@
 import "server-only";
 import { billingStanding } from "@/lib/billing/access";
-import { PRICE_GBP, FOUNDER } from "@/lib/billing/config";
+import { PRICE_PENCE, FOUNDER } from "@/lib/billing/config";
 import { getSupabase, type Restaurant } from "@/lib/supabase";
 import {
   firstPaidAt,
@@ -283,7 +283,7 @@ export async function loadOverview({ includeTest = false, now = new Date() }: { 
   const series = [...clients.map((c) => ({ timeline: c.timeline, payments: c.payments })), ...closed];
   const months = monthly(series, now, 12);
   const ret = retention(series.map((s) => s.timeline), now);
-  const money = mrr(live.map((c) => ({ standing: c.standing, payments: c.payments })), now, PRICE_GBP * 100);
+  const money = mrr(live.map((c) => ({ standing: c.standing, payments: c.payments })), now, PRICE_PENCE);
 
   // Claude costs per month (all restaurants, or the real clients + unattributed).
   const starts = monthStarts(now, 12);
@@ -357,7 +357,7 @@ export async function loadOverview({ includeTest = false, now = new Date() }: { 
     timeToValueDays: median,
     attention,
     trialsEnding,
-    pastDuePence: live.filter((c) => c.standing === "past_due").length * PRICE_GBP * 100,
+    pastDuePence: live.filter((c) => c.standing === "past_due").length * PRICE_PENCE,
     referrals: { used: referred.length, stillPaying: referred.filter((c) => PAYING.has(c.standing)).length, credited: referred.filter((c) => c.r.referral_credited_at).length },
     founderCode: { used: founderUses, max: FOUNDER.maxUses },
     value: { emails: thisMonthAct("emails"), approvals: thisMonthAct("approvals"), minutesSaved: thisMonthAct("minutes_saved") },

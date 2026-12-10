@@ -75,7 +75,7 @@ async function OverviewBody({ searchParams }: Pick<PageProps<"/admin">, "searchP
         <Stat
           label="MRR"
           value={pounds(o.mrr.afterFeesPence)}
-          info="Monthly recurring revenue after Apple and Google's 15%: each paying client's last payment in the last 40 days (FOUNDER £50, full £99), or £99 if none recorded yet. VAT included."
+          info="Monthly recurring revenue after Apple and Google's 15%: each paying client's last payment in the last 40 days (FOUNDER £50, full £99.99), or £99.99 if none recorded yet. VAT included."
           foot={<>{pounds(o.mrr.pence)} before store fees · {pounds(o.mrr.vatPence)} is VAT{o.mrr.estimated ? ` · ${o.mrr.estimated} estimated` : ""}</>}
         />
         <Stat label="Paid churn" value={pct(prev.churnRate)} good="down" change={prev.churnRate !== null && m[m.length - 3].churnRate !== null ? delta(prev.churnRate, m[m.length - 3].churnRate!, "rate") : null} info="Last full month: paying clients at its start who had cancelled or stopped paying by its end, divided by paying clients at its start." foot={`${prev.churned} of ${prev.payingAtStart} in ${prev.label}`} />
@@ -154,7 +154,7 @@ async function OverviewBody({ searchParams }: Pick<PageProps<"/admin">, "searchP
       <section className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Stat label="Engaged this week" value={`${o.engagement.engaged} of ${o.engagement.active}`} info="Active clients who approved at least one thing in the last 7 days." />
         <Stat label="Approvals" value={o.engagement.approvalsThisMonth} change={delta(o.engagement.approvalsThisMonth, o.engagement.approvalsLastMonth)} info="Drafts approved this month by real clients (change: against all of last month)." />
-        <Stat label="Failed payments" value={pounds(o.pastDuePence)} good="down" info="Clients whose last payment failed x £99: money at risk. Stripe and the stores keep retrying." />
+        <Stat label="Failed payments" value={pounds(o.pastDuePence)} good="down" info="Clients whose last payment failed x £99.99: money at risk. Stripe and the stores keep retrying." />
         <Stat label="Referrals" value={o.referrals.used} info="Clients who signed up with another restaurant's code." foot={`${o.referrals.stillPaying} paying · ${o.referrals.credited} free months given`} />
         <Stat label="FOUNDER code" value={`${o.founderCode.used} / ${o.founderCode.max}`} good="none" info="App store FOUNDER offers claimed (Stripe's own count of the coupon is in the Stripe dashboard)." />
         <Stat label="System" value={o.system.dead7d} good="down" info="Jobs that gave up in the last 7 days (real clients and system jobs). Alerts: builder alerts sent in 7 days." foot={`${o.system.alerts7d} alerts in 7 days`} />

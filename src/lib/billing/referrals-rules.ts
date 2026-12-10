@@ -2,10 +2,10 @@
 // restaurant has a code like EMBER-7K2Q to share (or the link /start?ref=CODE).
 // A new restaurant that signs up with it records referred_by; once the new one
 // pays its first real invoice (after the free month), the recommending
-// restaurant gets one month free: a £99 credit on its Stripe balance, which
+// restaurant gets one month free: a £99.99 credit on its Stripe balance, which
 // Stripe takes off its next invoices. Once per referred restaurant.
 
-export const REFERRAL_CREDIT_PENCE = 9900;
+export const REFERRAL_CREDIT_PENCE = 9999;
 
 // No 0/O or 1/I, so a code read out loud or copied by hand still works.
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -53,5 +53,5 @@ export function referralShareText(code: string, link: string) {
 }
 
 export function referralCreditedText(newRestaurant: string) {
-  return `🎉 *${newRestaurant}* joined DinerAI on your recommendation and has paid their first month. Thank you! Your next month is free: £99 is off your next bill.`;
+  return `🎉 *${newRestaurant}* joined DinerAI on your recommendation and has paid their first month. Thank you! Your next month is free: £99.99 is off your next bill.`;
 }
