@@ -74,7 +74,7 @@ beforeEach(() => {
       { id: B, name: "Cardamom", slug: "cardamom-corner", paused: false },
     ],
     reports: [
-      { token: "weekly-token-aaaa", restaurant_id: A, period_start: "2026-11-02", period_end: "2026-11-08", created_at: "2026-11-09T07:00:00Z", expires_at: "2026-12-09T07:00:00Z", data: { version: 1, period: { label: "2 to 8 November" }, sections: [] } },
+      { token: "weekly-token-aaaa", restaurant_id: A, period_start: "2026-11-02", period_end: "2026-11-08", created_at: "2026-11-09T07:00:00Z", expires_at: "2099-12-31T00:00:00Z", data: { version: 1, period: { label: "2 to 8 November" }, sections: [] } },
       { token: "monthly-token-bbbb", restaurant_id: A, period_start: "2026-10-01", period_end: "2026-10-31", created_at: "2026-11-02T07:00:00Z", expires_at: "2026-11-01T00:00:00Z", data: { kind: "monthly", figures: { label: "October 2026" } } },
       { token: "other-token-cccc", restaurant_id: B, period_start: "2026-11-02", period_end: "2026-11-08", created_at: "2026-11-09T07:00:00Z", expires_at: null, data: { version: 1, period: { label: "B's week" }, sections: [] } },
     ],

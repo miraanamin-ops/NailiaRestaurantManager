@@ -181,6 +181,14 @@ describe("till report photos", () => {
 });
 
 describe("staff numbers", () => {
+  // The staff path reads the real clock: pin it to the fixtures' week, so the
+  // report doesn't read as "weeks ago" as the calendar moves on.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+  });
+  afterEach(() => vi.useRealTimers());
+
   async function staffSays(body: string, media: { url: string; contentType: string } | null = null) {
     vi.doMock("@/lib/photos", async (orig) => ({ ...(await orig<object>()), downloadTwilioMedia: async () => Buffer.from("jpeg") }));
     const { handleStaffMessage } = await import("@/lib/sales/whatsapp");
