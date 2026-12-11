@@ -42,6 +42,8 @@ export function QuestionCard({
 
   const tap = (o: QuestionOption) => {
     if (disabled) return;
+    // At the limit, another pick does nothing until one is taken off.
+    if (data.multi && data.max && !picked.includes(o.id) && picked.length >= data.max) return;
     const next = data.multi ? (picked.includes(o.id) ? picked.filter((x) => x !== o.id) : [...picked, o.id]) : [o.id];
     setPicked(next);
     // Not a decision, one choice, no words needed: a tap is the answer.
@@ -137,6 +139,12 @@ export function QuestionCard({
           })}
         </div>
       )}
+
+      {data.multi && data.max && !disabled ? (
+        <p aria-live="polite" className={`text-[13px] ${picked.length >= data.max ? "text-signal" : "text-fog"}`}>
+          {picked.length} of {data.max} chosen
+        </p>
+      ) : null}
 
       {needsWords && !disabled && (
         <label className="block text-[14px] text-fog">

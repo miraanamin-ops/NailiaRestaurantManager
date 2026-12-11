@@ -2,7 +2,7 @@
 // (guide/catalog.ts), the customer list import rules, the sales hint, typed
 // times, and how the new cards read on WhatsApp. Pure rules only.
 import { describe, expect, test } from "vitest";
-import { CATALOG, catalogRecap, catalogSelected, catalogValue, instagramHandle, pounds, ukPhone } from "@/lib/onboarding/guide/catalog";
+import { CATALOG, catalogRecap, catalogSelected, catalogValue, instagramError, instagramHandle, pounds, ukPhone } from "@/lib/onboarding/guide/catalog";
 import { birthdayFrom, customersFromTable } from "@/lib/onboarding/guide/import-rules";
 import { salesHintFrom } from "@/lib/onboarding/guide/sales-hint";
 import { askFor, inputsFrom, allergenGrid } from "@/lib/onboarding/guide/cards";
@@ -25,6 +25,45 @@ describe("the catalog", () => {
       expect(dinaReplyProblems({ messages: [{ text: asked.text, component: null }] }), c.id).toEqual([]);
       expect(asked.card.options.every((o) => o.label.length <= 60), c.id).toBe(true);
     }
+  });
+
+  // Review of 11 Dec 2026, items 7, 8 and 12: questions that take typed words had no
+  // choice to open the box, so the words went to the chat box instead.
+  test("every question that takes typed words has a way to open the box", () => {
+    const menu = [{ category: "Grills", items: [{ name: "Lamb chops", price: 14, description: null }] }];
+    const ins = inputsFrom({ restaurant: {}, state: {}, tones });
+    const variants = [facts({ menu }), facts({ menu, phone: "020 7946 0000", website: "https://ember.example", signup_reward: "A free lassi" }), facts({ menu, _sales: { weeklyAverage: 9000, quietDays: [], busyDays: [] } })];
+    let checked = 0;
+    for (const x of QUESTIONS)
+      for (const f of variants) {
+        const asked = askFor(x.id, f, ins);
+        if (!asked?.card.input) continue;
+        checked++;
+        const ids = asked.card.options.map((o) => o.id);
+        // No choices at all: the box is always shown. Otherwise one of them opens it.
+        expect(ids.length === 0 || ids.includes(asked.card.input.optionId), x.id).toBe(true);
+        expect(dinaReplyProblems({ messages: [{ text: asked.text, component: null }] }), x.id).toEqual([]);
+      }
+    expect(checked).toBeGreaterThan(20);
+    const ordering = askFor("restaurant.ordering", facts(), ins)!.card;
+    expect(ordering.options.map((o) => o.label)).toEqual(["We don't take orders online", "Paste a link"]);
+    expect(askFor("offers.reward", facts(), ins)!.card.options.at(-1)).toEqual({ id: "own", label: "Something else" });
+  });
+
+  test("questions with a limit tell the card it", () => {
+    const ins = inputsFrom({ restaurant: {}, state: {}, tones });
+    expect(askFor("restaurant.goals", facts(), ins)!.card.max).toBe(3);
+    expect(askFor("restaurant.venue", facts(), ins)!.card.max).toBeUndefined();
+    const menu = [{ category: "Grills", items: [{ name: "Lamb chops", price: 14, description: null }] }];
+    expect(askFor("menu.signature", facts({ menu }), ins)!.card.max).toBe(3);
+    expect(askFor("menu.top", facts({ menu }), ins)!.card.max).toBe(5);
+  });
+
+  test("an Instagram handle with a dash says why, and suggests the underscore", () => {
+    expect(instagramError("@maison-noor")).toBe("Instagram handles can't have a dash. Did you mean @maison_noor? Type it again with an underscore if so.");
+    expect(instagramError("maison noor")).toBeNull();
+    expect(catalogValue(q("restaurant.instagram"), facts(), ["own"], "@maison-noor")).toEqual({ error: instagramError("@maison-noor") });
+    expect(dinaReplyProblems({ messages: [{ text: instagramError("@maison-noor")!, component: null }] })).toEqual([]);
   });
 
   test("a pick, several picks, 'none of these', the most allowed, and typed words", () => {

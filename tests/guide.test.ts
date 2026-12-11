@@ -436,6 +436,6 @@ describe("chapter 7's team questions (12 Nov 2026)", () => {
     expect(staffing.card).toMatchObject({ confirm: true, skip: true, staffing: { rows: [{ role: "chef", min: 2 }] } });
     expect(dinaReplyProblems({ messages: [{ text: staffing.text, component: null }] })).toEqual([]);
     const labour = askFor("team.labour", f, inputs(f))!;
-    expect(labour.card.options.map((o) => o.label)).toEqual(["31% (what your rotas ran at)", "25%", "30%", "35%"]);
+    expect(labour.card.options.map((o) => o.label)).toEqual(["31% (what your rotas ran at)", "25%", "30%", "35%", "Something else"]);
   });
 });

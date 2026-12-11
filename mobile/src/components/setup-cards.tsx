@@ -10,6 +10,7 @@ import { Pressable, Share, StyleSheet, TextInput, View } from 'react-native';
 import { Button, Card, T, usePalette } from '@/components/ui';
 import { Brand, Space, TapHeight } from '@/constants/theme';
 import { API_URL, type ConfirmationData, type GridData, type QuestionData, type RecapData, type SetupComponent, type SetupOption, type StaffingAnswer, type StaffingData, type SummaryData } from '@/lib/api';
+import { isGoogleConnect } from '@/lib/google-connect';
 import { openPage } from '@/lib/open-page';
 
 export type CardHandlers = {
@@ -18,6 +19,7 @@ export type CardHandlers = {
   confirm: (changes: Record<string, string>) => void; // "Looks right" / changes
   upload: (mode: 'camera' | 'photos' | 'files', accept: 'photo' | 'document' | 'spreadsheet' | 'any') => void; // camera, photos or a file
   finish: () => void; // the summary's "Go to DinerAI"
+  connectGoogle: () => void; // "Connect Google", done in the app (no website login)
 };
 
 const full = (href: string) => (/^https?:/.test(href) ? href : `${API_URL}${href}`);
@@ -73,7 +75,9 @@ export function SetupCard({ c, done, chosen, on }: { c: SetupComponent; done: bo
           {c.hint ? <T quiet>{c.hint}</T> : null}
           <Button
             label={c.label}
+            disabled={done && isGoogleConnect(c.href)}
             onPress={() => {
+              if (isGoogleConnect(c.href)) return on.connectGoogle();
               openPage(full(c.href));
               if (c.continueLabel && !done) on.answer('opened', c.continueLabel);
             }}
@@ -256,6 +260,8 @@ function Question({ data, done, onPick, onUpload }: { data: QuestionData; done: 
 
   const tap = (id: string, label: string) => {
     if (done) return;
+    // At the limit, another pick does nothing until one is taken off.
+    if (data.multi && data.max && !picked.includes(id) && picked.length >= data.max) return;
     const next = data.multi ? (picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]) : [id];
     setPicked(next);
     // Not a decision, one choice, no words: a tap is the answer.
@@ -286,6 +292,11 @@ function Question({ data, done, onPick, onUpload }: { data: QuestionData; done: 
       ) : (
         options.map((o) => <OptionCard key={o.id} title={o.label} body={o.body} swatches={o.swatches} selected={picked.includes(o.id)} disabled={done} onPress={() => tap(o.id, o.label)} />)
       )}
+      {data.multi && data.max && !done ? (
+        <T kind="small" quiet={picked.length < data.max} style={picked.length >= data.max ? { color: c.tint } : undefined} accessibilityLiveRegion="polite">
+          {picked.length} of {data.max} chosen
+        </T>
+      ) : null}
       {needsWords && !done && (
         <TextInput
           value={text}

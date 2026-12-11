@@ -16,11 +16,12 @@ import * as ImagePicker from 'expo-image-picker';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Pressable, StyleSheet, TextInput, View } from 'react-native';
-import Animated, { FadeIn, FadeInUp, useAnimatedKeyboard, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInUp, useAnimatedKeyboard, useAnimatedStyle } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DraftCardBody } from '@/components/draft-card';
-import { Icon, IconTile, T, usePalette, type IconName } from '@/components/ui';
+import { TypingBubble } from '@/components/typing';
+import { Icon, T, usePalette, type IconName } from '@/components/ui';
 import { Brand, MaxWidth, Space } from '@/constants/theme';
 import { ApiError, focusChat, getChat, LoginNeeded, newClientId, sendChat, uploadChatFile, type ChatButton, type ChatEntry, type ChatFile, type ChatState } from '@/lib/api';
 import { leftChat } from '@/lib/chat-nav';
@@ -246,15 +247,6 @@ export default function Conversation() {
               {me?.restaurants.find((r) => r.id === restaurantId)?.name ?? ''}
             </T>
           </Pressable>
-          <View style={styles.header}>
-            <IconTile name="sparkles" tone="signal" />
-            <View style={{ flex: 1 }}>
-              <T style={{ fontWeight: '600' }}>DinerAI</T>
-              <T kind="caption" quiet>
-                Your manager. Ask in your own words, or send a photo or file.
-              </T>
-            </View>
-          </View>
         </View>
 
         {messages === null ? (
@@ -425,40 +417,7 @@ const WORKING = [
 ];
 
 function Typing() {
-  const c = usePalette();
-  const [line, setLine] = useState(WORKING[0].line);
-  useEffect(() => {
-    const timers = WORKING.slice(1).map((w) => setTimeout(() => setLine(w.line), w.after));
-    return () => timers.forEach(clearTimeout);
-  }, []);
-  return (
-    <Animated.View
-      entering={FadeInUp.duration(220).delay(120)}
-      style={[styles.bubble, styles.theirs, styles.typing, { backgroundColor: c.card, borderColor: c.border }]}
-      accessibilityLiveRegion="polite"
-      accessibilityLabel={`DinerAI: ${line}`}>
-      <View style={styles.dots}>
-        {[0, 1, 2].map((i) => (
-          <Dot key={i} delay={i * 150} />
-        ))}
-      </View>
-      <Animated.View key={line} entering={FadeIn.duration(300)}>
-        <T kind="small" quiet>
-          {line}…
-        </T>
-      </Animated.View>
-    </Animated.View>
-  );
-}
-
-function Dot({ delay }: { delay: number }) {
-  const c = usePalette();
-  const y = useSharedValue(0);
-  useEffect(() => {
-    y.value = withDelay(delay, withRepeat(withSequence(withTiming(-5, { duration: 280 }), withTiming(0, { duration: 280 })), -1));
-  }, [delay, y]);
-  const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }], opacity: 0.55 + (-y.value / 5) * 0.45 }));
-  return <Animated.View style={[styles.dot, { backgroundColor: c.tint }, style]} />;
+  return <TypingBubble who="DinerAI" lines={WORKING} />;
 }
 
 function Empty() {
@@ -484,15 +443,11 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: Space.m - 4, paddingVertical: Space.s },
   headerWrap: { borderBottomWidth: StyleSheet.hairlineWidth },
-  header: { flexDirection: 'row', alignItems: 'center', gap: Space.s + 2, paddingHorizontal: Space.m, paddingBottom: Space.s + 2, width: '100%', maxWidth: MaxWidth, alignSelf: 'center' },
   list: { padding: Space.m, gap: Space.s, width: '100%', maxWidth: MaxWidth, alignSelf: 'center', flexGrow: 1 },
   item: { gap: Space.xs + 2 },
   bubble: { maxWidth: '85%', borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: Space.m - 2, paddingVertical: Space.s + 1, gap: 4 },
   mine: { alignSelf: 'flex-end', borderBottomRightRadius: 6 },
   theirs: { alignSelf: 'flex-start', borderBottomLeftRadius: 6 },
-  typing: { flexDirection: 'row', alignItems: 'center', gap: Space.s + 2 },
-  dots: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 18 },
-  dot: { width: 7, height: 7, borderRadius: 4 },
   photo: { width: 220, maxWidth: '100%', aspectRatio: 1, borderRadius: 12 },
   replies: { flexDirection: 'row', flexWrap: 'wrap', gap: Space.s },
   reply: { borderWidth: 1, borderRadius: 999, paddingHorizontal: Space.m, paddingVertical: Space.s + 2, minHeight: 44, justifyContent: 'center' },

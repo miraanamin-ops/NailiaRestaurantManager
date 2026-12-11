@@ -3,6 +3,7 @@ import { logAction } from "@/lib/audit";
 import { currentOwner } from "@/lib/auth";
 import { saveConnection } from "@/lib/google/connections";
 import { exchangeCode, idTokenIdentity, readState } from "@/lib/google/oauth";
+import { appReturnUrl } from "@/lib/google/app-connect-rules";
 
 // Google sends the person back here after they sign in (the redirect URI set in
 // Google Cloud: https://app.dinerai.co.uk/api/google/callback). Only accepted
@@ -13,6 +14,8 @@ export async function GET(req: NextRequest) {
   const state = readState(p.get("state"));
   const fail = (back: string, why: string) => Response.redirect(new URL(`${back}${back.includes("?") ? "&" : "?"}error=${encodeURIComponent(why)}`, req.url), 303);
   if (!state) return fail("/settings/google", "That Google sign-in link had expired. Please try Connect Google again.");
+  // Started in the phone app: the code goes back to the app, which finishes with its own login.
+  if (state.app) return Response.redirect(appReturnUrl(p), 303);
   if (p.get("error")) return fail(state.back, p.get("error") === "access_denied" ? "Google sign-in was cancelled. Nothing was connected." : `Google said: ${p.get("error")}`);
 
   const owner = await currentOwner();

@@ -24,7 +24,7 @@ export type Draft = {
   customer_id: string | null;
   review_id: string | null;
   content: string;
-  status: "pending" | "approved" | "queued" | "sent" | "blocked" | "skipped" | "superseded" | "rejected" | "withdrawn" | "answered";
+  status: "pending" | "approved" | "queued" | "sent" | "blocked" | "skipped" | "superseded" | "rejected" | "withdrawn" | "answered" | "expired";
   waiting_for: WaitingFor | null;
   audience: string | null;
   request: string | null;

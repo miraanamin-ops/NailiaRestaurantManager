@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { appJson, withOwner } from "@/lib/app-api";
-import { appBilling, appStage } from "@/lib/app/stage";
+import { appBilling, appStage, builderOrder, builderStage } from "@/lib/app/stage";
 import { check } from "@/lib/drafts";
 import { isComplete, type Onboarding } from "@/lib/onboarding/store";
 import { getSupabase, type Restaurant } from "@/lib/supabase";
@@ -10,9 +10,11 @@ import { getSupabase, type Restaurant } from "@/lib/supabase";
 export async function GET(req: NextRequest) {
   return withOwner(req, async (owner) => {
     const ids = owner.restaurantIds;
-    const rows = ids.length
+    const found = ids.length
       ? (check(await getSupabase().from("restaurants").select("*").in("id", ids).order("created_at").returns<Restaurant[]>()) ?? [])
       : [];
+    // The builder opens on Ember & Spice, the demo restaurant (review of 11 Dec 2026).
+    const rows = owner.isBuilder ? builderOrder(found) : found;
     const setups = ids.length
       ? (check(await getSupabase().from("onboarding").select("restaurant_id, completed_at").in("restaurant_id", ids).returns<Pick<Onboarding, "restaurant_id" | "completed_at">[]>()) ?? [])
       : [];
@@ -27,7 +29,7 @@ export async function GET(req: NextRequest) {
         id: r.id,
         name: r.name,
         active: Boolean(r.active),
-        stage: appStage(r, isComplete((setupOf.get(r.id) as Onboarding | undefined) ?? null)),
+        stage: builderStage(owner.isBuilder, appStage(r, isComplete((setupOf.get(r.id) as Onboarding | undefined) ?? null))),
         billing: appBilling(r),
       })),
     });

@@ -7,12 +7,15 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { SetupCard, type CardHandlers } from '@/components/setup-cards';
+import { TypingBubble, type WaitLine } from '@/components/typing';
 import { Avatar, Button, Card, T, usePalette } from '@/components/ui';
 import { Brand, MaxWidth, Space } from '@/constants/theme';
 import { getSetup, LoginNeeded, setupAction, setupUpload, type SetupAction, type SetupMessage, type SetupProgress } from '@/lib/api';
+import { connectGoogle } from '@/lib/google-connect';
 import { registerForAlerts } from '@/lib/notifications';
 import { useSession } from '@/lib/session';
 
@@ -22,6 +25,13 @@ const DOC_TYPES: Record<string, string[]> = {
   spreadsheet: ['text/csv', 'text/comma-separated-values', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel'],
   any: ['image/*', 'application/pdf', 'text/csv', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel'],
 };
+
+// What the typing bubble says as the wait goes on (reading a menu can take a while).
+const DINA_WAIT: WaitLine[] = [
+  { after: 0, line: 'Dina is typing' },
+  { after: 6000, line: 'Still working on it' },
+  { after: 20000, line: 'Nearly there, a bigger job' },
+];
 
 export default function Setup() {
   const c = usePalette();
@@ -124,6 +134,27 @@ export default function Setup() {
     confirm: (changes) => send({ kind: 'confirm', messageId: m.id, changes }, Object.keys(changes).length ? `Changes: ${Object.values(changes).join(', ')}` : 'Looks right'),
     upload,
     finish: () => setAlerts(true),
+    connectGoogle: async () => {
+      if (!restaurantId || busy.current) return;
+      busy.current = true;
+      setTyping(true);
+      try {
+        const said = await connectGoogle(restaurantId);
+        if (said) setError(said);
+        // Linking moves Dina's Google step on: show what she says next.
+        const s = await getSetup(restaurantId);
+        setMessages(s.messages);
+        setChosen(s.chosen);
+        setProgress(s.progress);
+        setSkippable(s.skippable);
+      } catch (err) {
+        if (err instanceof LoginNeeded) return signOut();
+        setError("Google sign-in didn't finish. Check your signal and try again.");
+      } finally {
+        setTyping(false);
+        busy.current = false;
+      }
+    },
   });
 
   function sendTyped() {
@@ -181,17 +212,12 @@ export default function Setup() {
             keyboardDismissMode="interactive"
             renderItem={({ item }) =>
               'm' in item ? (
-                <View style={styles.item}>
+                <Animated.View style={styles.item} entering={FadeIn.duration(250)}>
                   {item.m.text ? <Bubble owner={item.m.role === 'owner'} text={item.m.text} /> : null}
                   {item.m.component ? <SetupCard c={item.m.component} done={Boolean(item.m.answered) || typing} chosen={chosen[item.m.id]} on={handlersFor(item.m)} /> : null}
-                </View>
+                </Animated.View>
               ) : (
-                <View style={[styles.bubble, styles.theirs, styles.typing, { backgroundColor: c.card, borderColor: c.border }]} accessibilityLabel="Dina is typing">
-                  <ActivityIndicator size="small" />
-                  <T kind="small" quiet>
-                    Dina is typing…
-                  </T>
-                </View>
+                <TypingBubble who="Dina" lines={DINA_WAIT} />
               )
             }
           />
@@ -308,7 +334,6 @@ const styles = StyleSheet.create({
   bubble: { maxWidth: '88%', borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: Space.m - 2, paddingVertical: Space.s + 1 },
   mine: { alignSelf: 'flex-end', borderBottomRightRadius: 6 },
   theirs: { alignSelf: 'flex-start', borderBottomLeftRadius: 6 },
-  typing: { flexDirection: 'row', alignItems: 'center', gap: Space.s },
   note: { marginHorizontal: Space.m, marginBottom: Space.s, borderWidth: 1, borderRadius: 12, padding: Space.s + 4, flexDirection: 'row', gap: Space.s },
   skip: { paddingHorizontal: Space.m },
   bar: { flexDirection: 'row', alignItems: 'flex-end', gap: 2, padding: Space.s, borderTopWidth: StyleSheet.hairlineWidth },

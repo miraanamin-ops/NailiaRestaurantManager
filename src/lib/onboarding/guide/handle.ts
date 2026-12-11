@@ -53,7 +53,10 @@ async function answer(restaurantId: string, q: string, picked: string[], typed: 
     return say("No problem, we can come back to that later.");
   }
   const result = await answerQuestion({ restaurantId, q, picked, typed, channel, grid, staffing });
-  return { messages: [{ text: result.said, component: (result.ok && result.component ? result.component : null) as never }] };
+  // Refused ("Pick up to 3."): what was wrong and the question again, as one message
+  // with its card, so the owner never gets the question twice.
+  if (!result.ok) return { messages: [{ text: result.said, component: { type: "question", q } as never }] };
+  return { messages: [{ text: result.said, component: (result.component ?? null) as never }] };
 }
 
 // A pick on one of code's question cards.

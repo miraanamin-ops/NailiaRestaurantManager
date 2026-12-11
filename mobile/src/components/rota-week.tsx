@@ -122,14 +122,18 @@ export function RotaWeek({ week, next, today, inInbox = false }: { week: AppRota
 function Day({ day, today, open, onToggle }: { day: AppRotaDay; today: boolean; open: boolean; onToggle: () => void }) {
   const c = usePalette();
   const gaps = day.shifts.filter((s) => !s.name).length;
+  // "Mon 25 Nov": a short day name never wraps on a small phone (the full one is read aloud).
   const [weekday, ...rest] = day.label.split(' ');
+  const shortDay = weekday.slice(0, 3);
   return (
     <View style={[styles.day, { backgroundColor: c.card, borderColor: gaps ? c.ember : c.border }]}>
       <Pressable onPress={onToggle} disabled={day.closed} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${day.label}, ${day.closed ? 'closed' : `${day.shifts.length} shifts`}`} style={styles.dayHead}>
         <View style={[styles.dot, { backgroundColor: day.closed ? c.border : gaps ? c.ember : today ? c.tint : c.textSecondary }]} />
         <View style={{ flex: 1 }}>
           <View style={styles.row}>
-            <T style={{ fontWeight: '600' }}>{weekday}</T>
+            <T style={{ fontWeight: '600' }} numberOfLines={1}>
+              {shortDay}
+            </T>
             <T kind="small" quiet>
               {rest.join(' ')}
             </T>

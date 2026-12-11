@@ -51,6 +51,8 @@ export type QuestionCardData = {
   upload?: { accept: "photo" | "document" | "spreadsheet" | "any"; multiple: boolean; label: string } | null;
   // What's saved now, shown picked (Change on a recap).
   selected?: string[];
+  // The most that can be picked (multi): the card stops there and says "2 of 3 chosen".
+  max?: number;
   // The allergen grid (owner's call, 7 Nov 2026): dishes down the side, the 14
   // allergens (and dietary tags) along the top, an X in each cell. suggested: a
   // row that is still only the AI's guess (shown as such).

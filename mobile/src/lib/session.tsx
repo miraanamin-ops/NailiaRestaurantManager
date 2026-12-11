@@ -69,6 +69,9 @@ export function SessionProvider({ children }: PropsWithChildren) {
     dropPendingSocial();
     await unregisterAlerts();
     await clearTokens();
+    // The next login starts on its own first restaurant (the keychain outlives a reinstall).
+    setPicked(null);
+    await SecureStore.deleteItemAsync('dinerai.restaurant').catch(() => {});
     setMe(null);
     setLocked(false);
     setSignedIn(false);

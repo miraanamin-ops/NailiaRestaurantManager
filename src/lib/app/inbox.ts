@@ -2,6 +2,7 @@ import "server-only";
 import { loadRestaurantContext } from "@/lib/assistant";
 import { doneTally, waitingDrafts } from "@/lib/brief";
 import { londonYmd } from "@/lib/clock";
+import { expirePast } from "@/lib/expiry";
 import { check, getDraft, getLearningContext, saveSkipReason, startEdit, type Draft } from "@/lib/drafts";
 import { draftPreviewHtmlUrl, draftPreviewUrl, previewContent } from "@/lib/email/previews";
 import { renderEmail } from "@/lib/email/templates";
@@ -81,6 +82,8 @@ async function viewsFor(restaurantId: string, drafts: Draft[]): Promise<Map<stri
 // views: false for callers that only count or approve (Today, Approve all), so the
 // emails aren't drawn for nothing.
 export async function inboxCards(restaurantId: string, opts: { views?: boolean } = {}): Promise<InboxCard[]> {
+  // Anything whose moment has passed expires first (a rota for a week that started...).
+  await expirePast(restaurantId);
   const drafts = await waitingDrafts(restaurantId);
   if (!drafts.length) return [];
   const reviewIds = new Set(drafts.map((d) => d.review_id).filter(Boolean));

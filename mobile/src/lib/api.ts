@@ -261,6 +261,7 @@ export type QuestionData = {
   input?: { optionId: string; placeholder: string } | null;
   upload?: { accept: 'photo' | 'document' | 'spreadsheet' | 'any'; multiple: boolean; label: string } | null;
   selected?: string[];
+  max?: number; // the most that can be picked (multi)
   grid?: GridData | null;
   link?: { label: string; href: string } | null;
   // The past rotas read at setup, one row per person.

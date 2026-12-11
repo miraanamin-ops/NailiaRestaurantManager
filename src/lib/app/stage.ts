@@ -25,3 +25,14 @@ export function appBilling(r: BillingFields & { store_platform?: string | null; 
     cancelled: Boolean(viaStore ? r.store_cancel_at_period_end : false),
   };
 }
+
+// The builder sees every restaurant: Ember & Spice (the demo) first, so a fresh login
+// opens there, never on a new owner's restaurant.
+export const BUILDER_HOME_SLUG = "ember-spice";
+export function builderOrder<T extends { slug?: string | null }>(rows: T[]): T[] {
+  return [...rows.filter((r) => r.slug === BUILDER_HOME_SLUG), ...rows.filter((r) => r.slug !== BUILDER_HOME_SLUG)];
+}
+
+// The builder never pays: a restaurant whose free month has run out opens as it is,
+// rather than asking the builder to subscribe. Setup still shows (it's for testing).
+export const builderStage = (isBuilder: boolean, stage: AppStage): AppStage => (isBuilder && stage === "pay" ? "ready" : stage);

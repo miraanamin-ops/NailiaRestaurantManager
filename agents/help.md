@@ -113,12 +113,20 @@ Dina takes you through setup, in the DinerAI app or on the website (app.dinerai.
 Every step can be skipped and finished later from **Settings** (**Your setup, chapter by
 chapter**).
 
+On every question: tap your answer, then **Confirm**. When none of the choices fits, tap
+**Something else** (or **Paste a link**, **Type our handle** and so on) and type it in
+the box that opens. Where only some can be picked ("pick up to 3"), the card counts them
+("2 of 3 chosen") and stops at the limit: tap one again to take it off. Instagram handles
+can only have letters, numbers, dots and underscores (no dashes), so @maison-noor would
+be @maison_noor.
+
 The chapters, in order:
 
 1. **You and your restaurant** (Hello): your name, your restaurant and your website.
 2. **Google** (Google profile): we find your restaurant on Google Maps, then you either tap
    **Connect Google** and sign in with the Google account you manage your profile with
-   (quickest), or add DinerAI as a Manager on your Google Business Profile, with
+   (quickest; in the app it opens Google's sign-in and comes straight back to the app,
+   and if that account manages several profiles you pick yours), or add DinerAI as a Manager on your Google Business Profile, with
    step-by-step pictures (if signing in doesn't work for your account). Either way we copy
    your address, hours, phone, rating, photos and reviews across.
 3. **Your look and voice** (Your look, Your tone): your logo and colours (we can pick them
@@ -182,6 +190,12 @@ below).
   your style from your edits and skips.
 - On the web: **Approvals** shows everything waiting and your recent decisions, with the
   same Approve / Skip.
+- **Things that expire**: anything whose moment has passed leaves your Inbox on its own,
+  unsent: a suggested rota once its week has started, an offer once its dates have gone,
+  birthday emails after their week, and an idea you haven't used within 7 days. Nothing
+  goes out for them; they're kept in your activity log (on the web: **More**, then
+  **Activity**). Ask in Chat if you want a fresh one ("do next week's rota", "an offer for
+  Thursday").
 
 ## Customers and your email list
 

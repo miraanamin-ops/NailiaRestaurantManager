@@ -98,6 +98,9 @@ export async function runMorningStep(
     //    Safe to repeat: anything already sent is never sent twice.
     case "release": {
       const released = await processQueue(r, now);
+      // And anything whose moment has passed expires, so the brief never lists it.
+      const { expirePast } = await import("@/lib/expiry");
+      await expirePast(r.id, now);
       return { done: `released ${released.length}`, carry: { released: released.length ? queueResultsMessage(released) : null } };
     }
 

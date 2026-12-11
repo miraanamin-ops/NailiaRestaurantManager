@@ -21,7 +21,9 @@ export const redirectUri = () => `${appUrl()}/api/google/callback`;
 
 // Who started the login, for which restaurant, as what: signed, so the callback
 // only accepts a login that our own page started, for the person logged in.
-export type OAuthState = { r: string | null; as: "owner" | "manager"; email: string; back: string };
+// app: started from the phone app (no website login): the callback hands the code back
+// to the app, which finishes the link with its own login (lib/google/app-connect.ts).
+export type OAuthState = { r: string | null; as: "owner" | "manager"; email: string; back: string; app?: boolean };
 
 function stateSecret() {
   const s = process.env.LINK_SECRET || process.env.CRON_SECRET || process.env.GOOGLE_CLIENT_SECRET;
@@ -42,7 +44,7 @@ export function readState(token: string | null, now = Date.now()): OAuthState | 
   if (want.length !== got.length || !timingSafeEqual(want, got)) return null;
   try {
     const s = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as OAuthState & { exp: number };
-    return s.exp > now ? { r: s.r, as: s.as, email: s.email, back: s.back } : null;
+    return s.exp > now ? { r: s.r, as: s.as, email: s.email, back: s.back, ...(s.app ? { app: true } : {}) } : null;
   } catch {
     return null;
   }

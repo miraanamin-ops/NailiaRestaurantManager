@@ -19,6 +19,7 @@ export type AuditAction =
   | "edited"
   | "approved"
   | "skipped"
+  | "expired" // its moment passed before the owner decided (lib/expiry-rules.ts)
   | "blocked" // a safety rule stopped a send
   | "queued" // held: outside sending hours or paused
   | "sent"

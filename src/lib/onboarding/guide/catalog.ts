@@ -28,10 +28,13 @@ export type CatalogQuestion = {
   options?: (f: Facts) => CatalogOption[];
   // The most that can be picked (many).
   max?: number;
-  input?: { optionId: string; placeholder: string };
-  // A typed answer as the value to save (null: couldn't be read; `error` is said).
+  // label: the choice that opens the box (default "Something else").
+  input?: { optionId: string; placeholder: string; label?: string };
+  // A typed answer as the value to save (null: couldn't be read; `error` is said,
+  // or `errorFor` when it can say more about these words).
   parse?: (text: string) => unknown;
   error?: string;
+  errorFor?: (text: string) => string | null;
   // What's wrong with this value given what's saved (null: fine).
   check?: (value: unknown, f: Facts) => string | null;
   layout?: "buttons" | "cards";
@@ -78,6 +81,13 @@ export const instagramHandle = (text: string) => {
   const t = text.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[/?#].*$/, "");
   return /^[a-z0-9._]{1,30}$/i.test(t) ? t : null;
 };
+// Why a handle was refused, when we can tell: Instagram doesn't allow dashes.
+export const instagramError = (text: string) => {
+  const t = text.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[/?#].*$/, "");
+  if (!t.includes("-")) return null;
+  const fixed = instagramHandle(t.replace(/-/g, "_"));
+  return fixed ? `Instagram handles can't have a dash. Did you mean @${fixed}? Type it again with an underscore if so.` : "Instagram handles can't have a dash. Could you check it and type it again?";
+};
 // A UK phone number as typed, tidied: "020 7946 0000", "07700 900123", "+44 20 7946 0000".
 export const ukPhone = (text: string) => {
   const digits = text.replace(/[^\d+]/g, "");
@@ -111,7 +121,7 @@ export const CATALOG: CatalogQuestion[] = [
     kind: "text",
     text: (f) => (str(f.r.phone) ? `Is ${f.r.phone} the right number for customers to call?` : "What's the restaurant's phone number, for customers to call?"),
     options: (f) => (str(f.r.phone) ? [{ id: "keep", label: "Yes, that's right", value: str(f.r.phone) }] : []),
-    input: { optionId: "own", placeholder: "e.g. 020 7946 0000" },
+    input: { optionId: "own", placeholder: "e.g. 020 7946 0000", label: "A different number" },
     parse: ukPhone,
     error: "That doesn't look like a UK phone number. Could you type it again, for example 020 7946 0000?",
   },
@@ -143,7 +153,7 @@ export const CATALOG: CatalogQuestion[] = [
       ...(str(f.r.website) ? [{ id: "keep", label: "Yes, that's it", value: str(f.r.website) }] : []),
       { id: "none", label: "We don't have one", value: null },
     ],
-    input: { optionId: "own", placeholder: "e.g. www.emberandspice.co.uk" },
+    input: { optionId: "own", placeholder: "e.g. www.emberandspice.co.uk", label: "Type our web address" },
     parse: url,
     error: "That doesn't look like a web address. Could you type it again, for example www.emberandspice.co.uk?",
   },
@@ -204,9 +214,10 @@ export const CATALOG: CatalogQuestion[] = [
     kind: "text",
     text: () => "Are you on Instagram? Type your handle and I'll link it in your posts and emails.",
     options: () => [{ id: "none", label: "We're not on Instagram", short: "Not on Instagram", value: null }],
-    input: { optionId: "own", placeholder: "e.g. @emberandspice" },
+    input: { optionId: "own", placeholder: "e.g. @emberandspice", label: "Type our handle" },
     parse: instagramHandle,
     error: "I couldn't read that as an Instagram handle. Try it like @emberandspice.",
+    errorFor: instagramError,
   },
   {
     id: "restaurant.ordering",
@@ -218,9 +229,9 @@ export const CATALOG: CatalogQuestion[] = [
     kind: "text",
     text: () => "Where can customers order online? Paste the link you'd like them sent to (your own site, Deliveroo, Uber Eats or Just Eat).",
     options: () => [{ id: "none", label: "We don't take orders online", short: "No online orders", value: null }],
-    input: { optionId: "own", placeholder: "e.g. https://deliveroo.co.uk/menu/..." },
+    input: { optionId: "own", placeholder: "e.g. https://deliveroo.co.uk/menu/...", label: "Paste a link" },
     parse: url,
-    error: "That doesn't look like a web link. Could you paste the whole address?",
+    error: "I need the web address itself, so customers land straight on it. Could you paste the whole link, for example from Deliveroo or your own site? If you're not sure, skip this for now.",
   },
   {
     id: "restaurant.booking",
@@ -232,9 +243,9 @@ export const CATALOG: CatalogQuestion[] = [
     kind: "text",
     text: () => "And where can customers book a table online?",
     options: () => [{ id: "none", label: "We don't take online bookings", short: "No online bookings", value: null }],
-    input: { optionId: "own", placeholder: "e.g. https://www.opentable.co.uk/..." },
+    input: { optionId: "own", placeholder: "e.g. https://www.opentable.co.uk/...", label: "Paste a link" },
     parse: url,
-    error: "That doesn't look like a web link. Could you paste the whole address?",
+    error: "I need the web address itself, so customers land straight on your booking page. Could you paste the whole link, for example from OpenTable? If you're not sure, skip this for now.",
     applies: (f) => arr(f.r.venue_types).includes("dine_in") || !arr(f.r.venue_types).length,
   },
   {
@@ -500,7 +511,7 @@ export function catalogValue(q: CatalogQuestion, f: Facts, picked: string[], typ
   if (usesWords) {
     if (!typed) return { error: "Type your answer, then confirm." };
     const v = q.parse ? q.parse(typed) : typed.trim();
-    if (v === null || v === undefined) return { error: q.error ?? "I couldn't use that. Could you try again?" };
+    if (v === null || v === undefined) return { error: q.errorFor?.(typed) ?? q.error ?? "I couldn't use that. Could you try again?" };
     if (q.kind === "many") {
       const others = picked.filter((p) => p !== q.input!.optionId).map((p) => options.find((o) => o.id === p)?.value ?? p);
       return { value: [...new Set([...others.map(String), String(v)])] };

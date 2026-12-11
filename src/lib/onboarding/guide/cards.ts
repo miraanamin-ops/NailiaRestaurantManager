@@ -72,14 +72,23 @@ export function signOffChoices(ownerFirst: string | null, restaurant: string) {
   return [...new Set([ownerFirst ? `${ownerFirst}, ${restaurant}` : null, `The ${restaurant} team`, ownerFirst ? `${ownerFirst} and the team` : null].filter((x): x is string => Boolean(x)))];
 }
 
-const card = (q: string, c: Partial<QuestionCardData> & { options: QuestionOption[] }): QuestionCardData => ({
-  q,
-  multi: false,
-  confirm: true,
-  skip: true,
-  layout: "buttons",
-  ...c,
-});
+// A card that takes typed words always has a way to open its box: when the choices
+// don't include it, "Something else" is added (the box shows on its own only when
+// there are no choices at all). tests/guide-catalog.test.ts checks every question.
+const card = (q: string, c: Partial<QuestionCardData> & { options: QuestionOption[] }, ownLabel = "Something else"): QuestionCardData => {
+  const input = c.input ? { optionId: c.input.optionId, placeholder: c.input.placeholder } : c.input;
+  const needsOwn = input && c.options.length > 0 && !c.options.some((o) => o.id === input.optionId);
+  return {
+    q,
+    multi: false,
+    confirm: true,
+    skip: true,
+    layout: "buttons",
+    ...c,
+    ...(input !== undefined ? { input } : {}),
+    options: needsOwn ? [...c.options, { id: input.optionId, label: ownLabel }] : c.options,
+  };
+};
 
 // A catalog question's card (guide/catalog.ts).
 function catalogCard(q: CatalogQuestion, f: Facts): AskedQuestion {
@@ -94,8 +103,9 @@ function catalogCard(q: CatalogQuestion, f: Facts): AskedQuestion {
       skip: q.skip ?? true,
       layout: q.layout ?? "buttons",
       input: q.input ?? null,
+      ...(q.max ? { max: q.max } : {}),
       selected: catalogSelected(q, f),
-    }),
+    }, q.input?.label),
   };
 }
 
@@ -236,7 +246,7 @@ export function askFor(id: string, f: Facts, inputs: CardInputs): AskedQuestion 
     const selected = items.filter((i) => (id === "menu.signature" ? i.signature : i.seller === (id === "menu.top" ? "top" : "slow"))).map((i) => i.id);
     const text =
       id === "menu.top" ? "Which dishes sell best? Pick up to 5. Not sure is fine." : id === "menu.slow" ? "And which sell least? Pick up to 5." : "Which 3 dishes are you known for, or proudest of? I'll lead with them in posts and offers.";
-    return { text, card: card(id, { options: dishes, multi: true, selected }) };
+    return { text, card: card(id, { options: dishes, multi: true, max: id === "menu.signature" ? 3 : 5, selected }) };
   }
   if (id === "customers.qr")
     return {
