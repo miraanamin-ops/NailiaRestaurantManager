@@ -247,10 +247,11 @@ export async function signUp(body: SignUpBody): Promise<{ restaurantId: string; 
 
 // Setup with Dina: the website's chat, the same messages and cards (types from the web app).
 export type SetupOption = { id: string; label: string; short?: string };
-export type QuestionOption = { id: string; label: string; short?: string; body?: string; swatches?: string[] };
+export type QuestionOption = { id: string; label: string; short?: string; body?: string; swatches?: string[]; group?: string };
 export type GridData = { columns: { id: string; label: string; short: string }[]; rows: { id: string; label: string; section: string; marked: string[]; suggested: boolean; unsure: boolean }[] };
 export type QuestionData = {
   q: string;
+  title?: string; // the question's short name, shown bold above it ("Logo")
   options: QuestionOption[];
   multi: boolean;
   confirm: boolean;

@@ -1,7 +1,7 @@
 import type { QuestionOption } from "@/components/chat/types";
 import { OFFER_TYPE_LABELS, OFFER_TYPES } from "@/lib/offers";
-import { AUDIENCE_LABELS, AUDIENCES } from "@/lib/review/calendar-events";
-import type { FlowStepKey } from "../flow";
+import { stepState, type FlowStepKey } from "../flow";
+import { siteList, type FoundLinks } from "./link-finder-rules";
 import { DEFAULT_ALLERGEN_STATEMENT } from "../dina/details-content";
 import type { Facts, Level } from "./questions";
 
@@ -68,6 +68,21 @@ export const CUSTOMER_TYPES: Record<string, string> = {
   groups: "Groups and parties",
   tourists: "Visitors and tourists",
 };
+// The dates question in groups that open (review of 11 Dec 2026). The values the
+// calendar already plans for (lib/review/calendar-events.ts AUDIENCES: muslim,
+// hindu_sikh, chinese_east_asian, football) keep their names; the rest are saved
+// for the calendar to use as their feeds arrive. "Something else" is saved as
+// "other:<what they typed>".
+const DATE_GROUPS: { group: string; items: [string, string][] }[] = [
+  { group: "Religious and cultural", items: [["muslim", "Ramadan and Eid"], ["hindu_sikh", "Diwali"], ["vaisakhi", "Vaisakhi"], ["chinese_east_asian", "Lunar New Year"], ["hanukkah", "Hanukkah"], ["easter", "Easter"]] },
+  { group: "Sport", items: [["football", "Big football matches"], ["cricket", "Cricket"], ["rugby", "Rugby"], ["boxing", "Boxing and UFC"], ["f1", "Formula 1"]] },
+  { group: "School holidays", items: [["school_holidays", "Half terms and school holidays"]] },
+  { group: "Local events", items: [["local_events", "Local events and festivals"]] },
+  { group: "Paydays and seasons", items: [["paydays", "Payday weekends"], ["valentines", "Valentine's Day"], ["mothers_day", "Mother's Day"], ["fathers_day", "Father's Day"], ["halloween", "Halloween"]] },
+];
+export const DATE_OPTIONS: CatalogOption[] = DATE_GROUPS.flatMap((g) => g.items.map(([id, label]) => ({ id, label, value: id, group: g.group })));
+const DATE_LABELS = new Map(DATE_OPTIONS.map((o) => [String(o.value), o.label]));
+
 export const LANGUAGES = ["English", "Urdu", "Bengali", "Punjabi", "Hindi", "Gujarati", "Arabic", "Turkish", "Polish", "Somali"];
 
 const url = (text: string) => {
@@ -105,6 +120,9 @@ export const pounds = (text: string) => {
   const n = Math.round(Number(m[1]) * (m[2] ? 1000 : 1));
   return n >= 100 && n <= 10_000_000 ? n : null;
 };
+
+// What the link finder kept from their website (guide/link-finder.ts), if it ran.
+export const foundLinks = (f: Facts) => (stepState(f.state, "hello").data.found_links ?? null) as FoundLinks | null;
 
 const money = (n: number) => `£${n.toLocaleString("en-GB")}`;
 const salesHint = (f: Facts) => (f.r._sales ?? null) as { weeklyAverage: number | null; quietDays: string[]; busyDays: string[] } | null;
@@ -212,8 +230,14 @@ export const CATALOG: CatalogQuestion[] = [
     label: "Instagram",
     field: "instagram",
     kind: "text",
-    text: () => "Are you on Instagram? Type your handle and I'll link it in your posts and emails.",
-    options: () => [{ id: "none", label: "We're not on Instagram", short: "Not on Instagram", value: null }],
+    text: (f) => {
+      const h = foundLinks(f)?.instagram;
+      return h && !str(f.r.instagram) ? `I found @${h} on your website. Is that your Instagram? I'll link it in your posts and emails.` : "Are you on Instagram? Type your handle and I'll link it in your posts and emails.";
+    },
+    options: (f) => {
+      const h = str(f.r.instagram) ?? foundLinks(f)?.instagram ?? null;
+      return [...(h ? [{ id: "found", label: `Yes, @${h}`, value: h }] : []), { id: "none", label: "We're not on Instagram", short: "Not on Instagram", value: null }];
+    },
     input: { optionId: "own", placeholder: "e.g. @emberandspice", label: "Type our handle" },
     parse: instagramHandle,
     error: "I couldn't read that as an Instagram handle. Try it like @emberandspice.",
@@ -227,8 +251,17 @@ export const CATALOG: CatalogQuestion[] = [
     label: "Ordering link",
     field: "ordering_url",
     kind: "text",
-    text: () => "Where can customers order online? Paste the link you'd like them sent to (your own site, Deliveroo, Uber Eats or Just Eat).",
-    options: () => [{ id: "none", label: "We don't take orders online", short: "No online orders", value: null }],
+    text: (f) => {
+      const sites = foundLinks(f)?.ordering.map((o) => o.site) ?? [];
+      return sites.length && !str(f.r.ordering_url) ? `I found you on ${siteList(sites)}. Is that right? I'll send customers there to order.` : "Where can customers order online? Paste the link you'd like them sent to (your own site, Deliveroo, Uber Eats or Just Eat).";
+    },
+    options: (f) => {
+      const found = foundLinks(f)?.ordering ?? [];
+      return [
+        ...(str(f.r.ordering_url) ? [{ id: "keep", label: "Keep the link I have", value: str(f.r.ordering_url) }] : found.length ? [{ id: "found", label: found.length > 1 ? "Yes, those are right" : "Yes, that's right", body: found.map((o) => o.url).join(", "), value: found[0].url }] : []),
+        { id: "none", label: "We don't take orders online", short: "No online orders", value: null },
+      ];
+    },
     input: { optionId: "own", placeholder: "e.g. https://deliveroo.co.uk/menu/...", label: "Paste a link" },
     parse: url,
     error: "I need the web address itself, so customers land straight on it. Could you paste the whole link, for example from Deliveroo or your own site? If you're not sure, skip this for now.",
@@ -241,8 +274,17 @@ export const CATALOG: CatalogQuestion[] = [
     label: "Booking link",
     field: "booking_url",
     kind: "text",
-    text: () => "And where can customers book a table online?",
-    options: () => [{ id: "none", label: "We don't take online bookings", short: "No online bookings", value: null }],
+    text: (f) => {
+      const b = foundLinks(f)?.booking;
+      return b && !str(f.r.booking_url) ? `I found your ${b.site} booking page. Is that the one customers should use?` : "And where can customers book a table online?";
+    },
+    options: (f) => {
+      const b = foundLinks(f)?.booking;
+      return [
+        ...(str(f.r.booking_url) ? [{ id: "keep", label: "Keep the link I have", value: str(f.r.booking_url) }] : b ? [{ id: "found", label: "Yes, that's the one", body: b.url, value: b.url }] : []),
+        { id: "none", label: "We don't take online bookings", short: "No online bookings", value: null },
+      ];
+    },
     input: { optionId: "own", placeholder: "e.g. https://www.opentable.co.uk/...", label: "Paste a link" },
     parse: url,
     error: "I need the web address itself, so customers land straight on your booking page. Could you paste the whole link, for example from OpenTable? If you're not sure, skip this for now.",
@@ -442,8 +484,11 @@ export const CATALOG: CatalogQuestion[] = [
     label: "Dates that matter",
     field: "event_audiences",
     kind: "many",
-    text: () => "Besides Christmas and the bank holidays, which of these do your customers celebrate or follow? I'll plan offers around them.",
-    options: () => [...AUDIENCES.filter((a) => a !== "all").map((a) => ({ id: a, label: AUDIENCE_LABELS[a as Exclude<typeof a, "all">], value: a })), { id: "none", label: "None of these", value: null, exclusive: true }],
+    text: () => "Besides Christmas and the bank holidays, which of these matter to your customers? Open a group to pick, and I'll plan offers around them.",
+    options: () => [...DATE_OPTIONS, { id: "none", label: "None of these", value: null, exclusive: true }],
+    input: { optionId: "own", placeholder: "e.g. Vaisakhi, our street's summer fair", label: "Something else" },
+    parse: (t) => (t.trim().length >= 3 && t.trim().length <= 80 ? `other:${t.trim()}` : null),
+    error: "Just the name of the date or event, please.",
   },
   {
     id: "calendar.closures",
@@ -550,6 +595,7 @@ export function catalogRecap(q: CatalogQuestion, f: Facts): string {
   const label = (x: unknown) => options.find((o) => o.value !== null && JSON.stringify(o.value) === JSON.stringify(x))?.label ?? String(x);
   if (q.kind === "many") {
     const vals = arr(v);
+    if (q.field === "event_audiences") return vals.length ? vals.map((x) => (x.startsWith("other:") ? x.slice(6) : (DATE_LABELS.get(x) ?? x))).join(", ") : "None";
     return vals.length ? vals.map((x) => (q.field === "event_audiences" || q.field === "goals" || q.field === "customer_types" || q.field.endsWith("_days") || q.field === "venue_types" || q.field === "approved_offer_types" ? label(x) : x)).join(", ") : "None";
   }
   if (v === null || v === undefined || v === "") return "None";

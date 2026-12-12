@@ -47,6 +47,8 @@ export async function loadChat(restaurantId: string) {
     progress: progressFrom(sources.state, focus, factsFromSources(sources)),
     skippable: skippableNow(focus),
     needsStart: saved.length === 0,
+    // For "Before you start, Amina".
+    ownerFirst: typeof sources.restaurant.owner_name === "string" ? (sources.restaurant.owner_name.trim().split(/\s+/)[0] ?? null) : null,
   };
 }
 export type ChatState = Awaited<ReturnType<typeof loadChat>>;

@@ -33,9 +33,12 @@ export type ChatComponent =
   | { type: "recap"; recap: RecapData };
 
 // swatches: colour codes drawn as dots (a colour choice); body: the longer text under the label (a reply in a tone).
-export type QuestionOption = { id: string; label: string; short?: string; body?: string; swatches?: string[] };
+// group: the heading a choice sits under, for long lists shown in sections that open (the dates question).
+export type QuestionOption = { id: string; label: string; short?: string; body?: string; swatches?: string[]; group?: string };
 export type QuestionCardData = {
   q: string;
+  // The question's short name, shown as a bold heading above what's asked ("Logo").
+  title?: string;
   options: QuestionOption[];
   // Several can be picked (each tap toggles).
   multi: boolean;

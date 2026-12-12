@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BeforeYouStart } from "@/components/chat/before-you-start";
 import { ChatLayout } from "@/components/chat/chat-layout";
 import { readEvents } from "@/components/chat/stream";
 import type { ChatMessage, ProgressData } from "@/components/chat/types";
@@ -52,6 +53,7 @@ export function ChatClient(props: {
   progress: ProgressData;
   skippable: boolean;
   needsStart: boolean;
+  ownerFirst?: string | null;
   // A step to open straight away ("Change" on the summary card).
   jumpTo?: string | null;
 }) {
@@ -109,14 +111,14 @@ export function ChatClient(props: {
     [props.restaurantId],
   );
 
-  // The very first visit: Dina says hello. Or, from the summary's "Change", that step.
+  // The very first visit: "Before you start" first, then Dina says hello. Or, from the
+  // summary's "Change", that step.
+  const [intro, setIntro] = useState(props.needsStart);
   const started = useRef(false);
   useEffect(() => {
     if (started.current) return;
-    if (props.needsStart) {
-      started.current = true;
-      queueMicrotask(() => void send({ kind: "start" }));
-    } else if (props.jumpTo) {
+    if (props.needsStart) return;
+    if (props.jumpTo) {
       started.current = true;
       const step = props.jumpTo;
       window.history.replaceState(null, "", `/onboarding/chat?r=${props.restaurantId}`);
@@ -124,6 +126,20 @@ export function ChatClient(props: {
       queueMicrotask(() => void send({ kind: "jump", step }, "Let's change that"));
     }
   }, [props.needsStart, props.jumpTo, props.restaurantId, send]);
+
+  if (intro)
+    return (
+      <div className="dai-app min-h-dvh bg-ink-950 px-4 py-10">
+        <BeforeYouStart
+          name={props.ownerFirst ?? null}
+          onStart={() => {
+            setIntro(false);
+            started.current = true;
+            void send({ kind: "start" });
+          }}
+        />
+      </div>
+    );
 
   return (
     <ChatLayout

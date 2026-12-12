@@ -7,6 +7,7 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, Share, StyleSheet, TextInput, View } from 'react-native';
 
+import { ChoiceList } from '@/components/choice-list';
 import { Button, Card, T, usePalette } from '@/components/ui';
 import { Brand, Space, TapHeight } from '@/constants/theme';
 import { API_URL, type ConfirmationData, type GridData, type QuestionData, type RecapData, type SetupComponent, type SetupOption, type StaffingAnswer, type StaffingData, type SummaryData } from '@/lib/api';
@@ -32,9 +33,7 @@ export function SetupCard({ c, done, chosen, on }: { c: SetupComponent; done: bo
       return (
         <View style={styles.stack}>
           {c.quote && <Quote quote={c.quote} />}
-          {c.cards.map((card) => (
-            <OptionCard key={card.id} title={card.title} body={card.body} selected={chosen === card.id} disabled={done} onPress={() => on.answer(card.id, card.title)} />
-          ))}
+          <ChoiceList options={c.cards.map((card) => ({ id: card.id, label: card.title, body: card.body }))} picked={chosen ? [chosen] : []} disabled={done} onTap={(o) => on.answer(o.id, o.label)} />
         </View>
       );
     case 'steps':
@@ -111,50 +110,7 @@ export function SetupCard({ c, done, chosen, on }: { c: SetupComponent; done: bo
 }
 
 function Choices({ options, done, chosen, onPick }: { options: SetupOption[]; done: boolean; chosen?: string; onPick: (o: SetupOption) => void }) {
-  const c = usePalette();
-  return (
-    <View style={styles.chips}>
-      {options.map((o) => {
-        const on = chosen === o.id;
-        return (
-          <Pressable
-            key={o.id}
-            onPress={() => onPick(o)}
-            disabled={done}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: done, selected: on }}
-            style={({ pressed }) => [styles.chip, { borderColor: on ? Brand.signal : c.border, backgroundColor: on ? Brand.signal : c.card, opacity: done && !on ? 0.45 : pressed ? 0.75 : 1 }]}>
-            <T kind="small" style={{ fontWeight: '600', color: on ? Brand.onSignal : c.text }} maxFontSizeMultiplier={1.6}>
-              {o.label}
-            </T>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
-function OptionCard({ title, body, selected, disabled, onPress, swatches }: { title: string; body?: string; selected: boolean; disabled: boolean; onPress: () => void; swatches?: string[] }) {
-  const c = usePalette();
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityState={{ selected, disabled }}
-      style={({ pressed }) => [styles.option, { borderColor: selected ? Brand.signal : c.border, backgroundColor: c.card, borderWidth: selected ? 2 : 1, opacity: disabled && !selected ? 0.5 : pressed ? 0.8 : 1 }]}>
-      <View style={styles.optionHead}>
-        {swatches?.map((s) => <View key={s} style={[styles.swatch, { backgroundColor: s, borderColor: c.border }]} />)}
-        <T style={{ fontWeight: '600', flex: 1 }}>{title}</T>
-        {selected && <T style={{ color: c.tint }}>✓</T>}
-      </View>
-      {body ? (
-        <T kind="small" quiet>
-          {body}
-        </T>
-      ) : null}
-    </Pressable>
-  );
+  return <ChoiceList buttons options={options} picked={chosen ? [chosen] : []} disabled={done} onTap={(o) => onPick(options.find((x) => x.id === o.id)!)} />;
 }
 
 function Quote({ quote }: { quote: NonNullable<QuestionData['quote']> }) {
@@ -287,15 +243,8 @@ function Question({ data, done, onPick, onUpload }: { data: QuestionData; done: 
       {data.staffing ? <StaffingRows data={data.staffing} value={staffing} onChange={setStaffing} disabled={done} /> : null}
       {data.grid ? (
         <AllergenRows grid={data.grid} value={grid} onChange={setGrid} disabled={done} />
-      ) : data.layout === 'buttons' && !data.multi && !data.confirm ? (
-        <Choices options={options} done={done} chosen={picked[0]} onPick={(o) => tap(o.id, o.label)} />
-      ) : (
-        options.map((o) => <OptionCard key={o.id} title={o.label} body={o.body} swatches={o.swatches} selected={picked.includes(o.id)} disabled={done} onPress={() => tap(o.id, o.label)} />)
-      )}
-      {data.multi && data.max && !done ? (
-        <T kind="small" quiet={picked.length < data.max} style={picked.length >= data.max ? { color: c.tint } : undefined} accessibilityLiveRegion="polite">
-          {picked.length} of {data.max} chosen
-        </T>
+      ) : options.length ? (
+        <ChoiceList options={options} picked={picked} multi={data.multi} max={data.max} disabled={done} onTap={(o) => tap(o.id, o.label)} />
       ) : null}
       {needsWords && !done && (
         <TextInput
@@ -536,10 +485,7 @@ const styles = StyleSheet.create({
   stepValue: { minWidth: 64, textAlign: 'center', fontWeight: '600' },
   stack: { gap: Space.s },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Space.s },
-  chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: Space.m, paddingVertical: Space.s + 2, minHeight: 44, justifyContent: 'center' },
   smallChip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: Space.s + 4, paddingVertical: 6, minHeight: 36, justifyContent: 'center' },
-  option: { borderRadius: 14, padding: Space.m, gap: 4 },
-  optionHead: { flexDirection: 'row', alignItems: 'center', gap: Space.s },
   swatch: { width: 20, height: 20, borderRadius: 10, borderWidth: 1 },
   quote: { borderLeftWidth: 3, paddingLeft: Space.s + 2, gap: 2 },
   step: { flexDirection: 'row', gap: Space.s },

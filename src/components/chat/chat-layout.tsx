@@ -121,7 +121,7 @@ export function ChatLayout({
               const prev = messages[i - 1];
               return (
                 <li key={m.id}>
-                  <MessageBubble role={m.role} text={m.text} showAvatar={!(prev && prev.role === "dina" && m.role === "dina")}>
+                  <MessageBubble role={m.role} text={m.text} heading={m.component?.type === "question" ? m.component.card.title : undefined} showAvatar={!(prev && prev.role === "dina" && m.role === "dina")}>
                     {m.role === "dina" && m.component ? <Component message={m} chosen={chosen[m.id]} uploadStatus={uploadStatus[m.id]} handlers={handlers} /> : null}
                   </MessageBubble>
                 </li>

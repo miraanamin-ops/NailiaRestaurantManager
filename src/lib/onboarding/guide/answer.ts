@@ -11,7 +11,7 @@ import { afterSkip } from "../dina/answers";
 import { availableChapters, CHAPTERS, type ChapterKey } from "./chapters";
 import { emojiValue, OWN_ID, signOffChoices } from "./cards";
 import { contrastWithWhite, darken, DEFAULT_PALETTE, type Palette } from "./palette";
-import { catalogById, catalogValue } from "./catalog";
+import { catalogById, catalogValue, foundLinks } from "./catalog";
 import { QUIETS, WINDOWS } from "./cards";
 import { saveProfileFields } from "@/lib/profile-edits";
 import { dishKey } from "../dina/facts-content";
@@ -95,6 +95,16 @@ export async function answerQuestion(input: { restaurantId: string; q: string; p
       if (problems.length) return no(problems.join(" "));
     }
     await saveAndConfirmFields(r, { [cat.field]: v.value } as never, `${cat.label}, with Dina at setup`);
+    // Every ordering site found, not only the first (several are fine).
+    if (q === "restaurant.ordering") {
+      const found = input.picked.includes("found") ? (foundLinks(facts)?.ordering.map((o) => o.url) ?? []) : typeof v.value === "string" ? [v.value] : [];
+      await saveProfileFields(r, { ordering_links: found } as never, "Ordering links, with Dina at setup").catch((err) => console.error("Couldn't save the ordering links", err));
+    }
+    // The website is known now: look on it for their ordering, booking and Instagram links.
+    if (q === "restaurant.website") {
+      const { findAndKeepLinks } = await import("./link-finder");
+      await findAndKeepLinks(id, typeof v.value === "string" ? v.value : null, r.name);
+    }
     await record(id, q, channel);
     return ok(savedLine(cat.label, v.value));
   }

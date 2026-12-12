@@ -33,10 +33,13 @@ afterEach(() => {
 });
 
 describe("ChatClient", () => {
-  test("first visit: Dina says hello on her own", async () => {
+  test("first visit: 'Before you start', then Dina says hello on her own", async () => {
     const s = streamed();
     fetchMock.mockResolvedValue(s.response);
     render(<ChatClient {...base} messages={[]} needsStart />);
+    expect(screen.getByText(/about 30 minutes, in 10 short chapters/)).toBeTruthy();
+    expect(fetchMock).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Let’s start" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).action).toEqual({ kind: "start" });
     await act(async () => {

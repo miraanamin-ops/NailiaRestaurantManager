@@ -385,7 +385,7 @@ function SettingsGroup({ title, children }: { title: string; children: React.Rea
   );
 }
 
-// Everything setup asked, chapter by chapter (the same 9 chapters as onboarding,
+// Everything setup asked, chapter by chapter (the same chapters as onboarding,
 // 7 Nov 2026): each opens the chat at that chapter, where its recap has a Change
 // for every answer.
 async function SetupChapters({ restaurant }: { restaurant: Awaited<ReturnType<typeof getRestaurant>> }) {

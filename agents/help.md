@@ -120,41 +120,57 @@ the box that opens. Where only some can be picked ("pick up to 3"), the card cou
 can only have letters, numbers, dots and underscores (no dashes), so @maison-noor would
 be @maison_noor.
 
+Before the first question you see **Before you start**: setup takes about 30 minutes in
+10 short chapters, what to have ready (your menu as photos or a PDF, a till export of the
+last year, your staff list, your logo and your Google login), and that you can stop any
+time and pick up where you left off. Every question has its short name in bold at the
+top ("Logo", "Booking link").
+
 The chapters, in order:
 
-1. **You and your restaurant** (Hello): your name, your restaurant and your website.
+1. **You and your restaurant** (Hello): your name, your restaurant, your phone and your
+   website. Once we have your website we look on it for your Instagram and your
+   Deliveroo, Uber Eats, Just Eat, OpenTable, Resy, SevenRooms or DesignMyNight pages,
+   and ask "is that right?" instead of making you paste links (several ordering sites
+   are fine). Anything we didn't find, you can paste or skip.
 2. **Google** (Google profile): we find your restaurant on Google Maps, then you either tap
    **Connect Google** and sign in with the Google account you manage your profile with
    (quickest; in the app it opens Google's sign-in and comes straight back to the app,
    and if that account manages several profiles you pick yours), or add DinerAI as a Manager on your Google Business Profile, with
    step-by-step pictures (if signing in doesn't work for your account). Either way we copy
    your address, hours, phone, rating, photos and reviews across.
-3. **Your look and voice** (Your look, Your tone): your logo and colours (we can pick them
+3. **Hours and common questions** (Hours and common questions): a quick check of the
+   opening hours Google gave us, and answers to the questions customers ask most (halal,
+   parking, bookings...).
+4. **Your look and voice** (Your look, Your tone): your logo and colours (we can pick them
    up from your website, or send a photo), and the tone you want replies and posts to
    have. We show you replies to your own real reviews in four tones; pick one or write
    your own, plus your sign-off name and whether to use emoji.
-4. **Your menu and margins** (Your menu): send photos or a PDF of your menu. We read it
+5. **Your menu and margins** (Your menu): send photos or a PDF of your menu. We read it
    into sections, dishes and prices for you to check. Allergens are suggested dish by
    dish but never shown to customers until you confirm each one. You can add what each
    dish costs you (exact, estimated, or "30% for the rest") so we can check profit.
-5. **Offers and limits** (Rewards and limits): your sign-up reward for new customers, the
+6. **Offers and limits** (Rewards and limits): your sign-up reward for new customers, the
    kinds of offer you're happy to run, the biggest discount allowed, and the minimum
    profit to keep after an offer (we recommend 50%).
-6. **Customers and complaints** (Making it right, Hours and common questions,
-   Customer list and QR codes): what you're happy to offer an unhappy customer and who they should
-   contact; your opening hours and answers to common customer questions (halal, parking,
-   bookings...); your printable QR codes; and, if you have one, your existing customer
-   list (see "Importing a customer list").
-7. **Sales and team** (Sales history, Team and labour): last year's till export (CSV or
+7. **Customers and complaints** (Making it right, Customer list and QR codes): what
+   you're happy to offer an unhappy customer and who they should contact; your printable
+   QR codes; and, if you have one, your existing customer list (see "Importing a
+   customer list").
+8. **Sales and team** (Sales history, Team and labour): last year's till export (CSV or
    Excel, up to 25 MB) or our daily takings spreadsheet; then, if you have them, your rotas
    from the last 2 to 4 weeks (photos of the paper rota, PDFs, or your rota app's export),
    which we check with you and learn from; who works for you (main role, anything else
    they can cover, pay, hours, usual days, who can open and lock up); how many people you
    need on shift (filled in for you from your rotas, or from what restaurants your size
    usually need: change any number with − and +); and your labour cost target.
-8. **Your calendar** (Languages and key dates): your customers' languages and the dates
-   that matter to you.
-9. **Working together** (Approvals and timing): what time your morning message arrives
+9. **Your calendar** (Languages and key dates): your customers' languages and the dates
+   that matter to you, in groups you open: religious and cultural (Ramadan and Eid,
+   Diwali, Vaisakhi, Lunar New Year, Hanukkah, Easter), sport (football, cricket, rugby,
+   boxing, Formula 1), school holidays, local events, and paydays and seasons
+   (Valentine's, Mother's and Father's Day, Halloween), plus **Something else** to type
+   your own.
+10. **Working together** (Approvals and timing): what time your morning message arrives
    (7 to 11am) and the hours customer emails may go out.
 
 At the end you get a summary of everything saved, with "Change" links and a list of

@@ -43,6 +43,8 @@ export type Restaurant = {
   goals?: string[] | null;
   instagram?: string | null;
   ordering_url?: string | null;
+  // Every ordering site (073): Deliveroo, Uber Eats, their own site... ordering_url is the first.
+  ordering_links?: string[] | null;
   booking_url?: string | null;
   seats?: string | null;
   avg_spend?: string | null;

@@ -35,7 +35,7 @@ const DINA_WAIT: WaitLine[] = [
 
 export default function Setup() {
   const c = usePalette();
-  const { restaurantId, reloadMe, signOut } = useSession();
+  const { restaurantId, reloadMe, signOut, me } = useSession();
   const [messages, setMessages] = useState<SetupMessage[] | null>(null);
   const [chosen, setChosen] = useState<Record<string, string>>({});
   const [progress, setProgress] = useState<SetupProgress | null>(null);
@@ -45,6 +45,7 @@ export default function Setup() {
   const [text, setText] = useState('');
   const [chapters, setChapters] = useState(false);
   const [alerts, setAlerts] = useState(false);
+  const [intro, setIntro] = useState(false);
   const busy = useRef(false);
 
   const send = useCallback(
@@ -82,8 +83,8 @@ export default function Setup() {
         setChosen(s.chosen);
         setProgress(s.progress);
         setSkippable(s.skippable);
-        // The very first visit: Dina says hello.
-        if (s.needsStart) send({ kind: 'start' });
+        // The very first visit: "Before you start" first; its button makes Dina say hello.
+        if (s.needsStart) setIntro(true);
       })
       .catch((err) => (err instanceof LoginNeeded ? signOut() : setError("Can't reach DinerAI. Check your signal and try again.")));
   }, [restaurantId, send, signOut]);
@@ -213,7 +214,7 @@ export default function Setup() {
             renderItem={({ item }) =>
               'm' in item ? (
                 <Animated.View style={styles.item} entering={FadeIn.duration(250)}>
-                  {item.m.text ? <Bubble owner={item.m.role === 'owner'} text={item.m.text} /> : null}
+                  {item.m.text ? <Bubble owner={item.m.role === 'owner'} text={item.m.text} heading={item.m.component?.type === 'question' ? item.m.component.card.title : undefined} /> : null}
                   {item.m.component ? <SetupCard c={item.m.component} done={Boolean(item.m.answered) || typing} chosen={chosen[item.m.id]} on={handlersFor(item.m)} /> : null}
                 </Animated.View>
               ) : (
@@ -295,6 +296,16 @@ export default function Setup() {
         </View>
       </Modal>
 
+      <Modal visible={intro} animationType="fade" presentationStyle="fullScreen" onRequestClose={() => setIntro(false)}>
+        <BeforeYouStart
+          name={me?.firstName ?? null}
+          onStart={() => {
+            setIntro(false);
+            send({ kind: 'start' });
+          }}
+        />
+      </Modal>
+
       <Modal visible={alerts} animationType="fade" transparent onRequestClose={() => finish(false)}>
         <View style={styles.backdrop}>
           <Card>
@@ -312,10 +323,46 @@ export default function Setup() {
   );
 }
 
-function Bubble({ owner, text }: { owner: boolean; text: string }) {
+// heading: a question's short name ("Logo"), bold above what Dina asks.
+// Shown once, before setup's first question (the website shows the same words,
+// src/components/chat/before-you-start.tsx).
+const READY_LIST = ['Your menu: photos or a PDF', 'A till export of the last year (CSV or Excel), if you have one', 'Your staff list', 'Your logo', 'Your Google login'];
+function BeforeYouStart({ name, onStart }: { name: string | null; onStart: () => void }) {
+  const c = usePalette();
+  return (
+    <SafeAreaView style={[styles.fill, { backgroundColor: c.background }]}>
+      <View style={styles.intro}>
+        <T kind="title">Before you start{name ? `, ${name}` : ''}</T>
+        <T quiet>Setup takes about 30 minutes, in 10 short chapters. Dina asks, you tap or type.</T>
+        <Card>
+          <T kind="label" quiet>
+            Have these ready
+          </T>
+          {READY_LIST.map((x) => (
+            <View key={x} style={styles.readyRow}>
+              <T style={{ color: c.tint }}>✓</T>
+              <T style={{ flex: 1 }}>{x}</T>
+            </View>
+          ))}
+        </Card>
+        <T kind="small" quiet>
+          Don’t have something to hand? Skip it. You can stop any time and pick up where you left off.
+        </T>
+        <Button label="Let’s start" onPress={onStart} />
+      </View>
+    </SafeAreaView>
+  );
+}
+
+function Bubble({ owner, text, heading }: { owner: boolean; text: string; heading?: string }) {
   const c = usePalette();
   return (
     <View style={[styles.bubble, owner ? styles.mine : styles.theirs, { backgroundColor: owner ? Brand.signal : c.card, borderColor: owner ? Brand.signal : c.border }]}>
+      {heading ? (
+        <T style={{ fontWeight: '700', fontSize: 18, marginBottom: 2 }} accessibilityRole="header">
+          {heading}
+        </T>
+      ) : null}
       <T style={{ color: owner ? Brand.onSignal : c.text }} selectable>
         {text}
       </T>
@@ -342,5 +389,7 @@ const styles = StyleSheet.create({
   send: { width: 44, height: 44, borderRadius: 22, backgroundColor: Brand.signal, alignItems: 'center', justifyContent: 'center', marginLeft: 4 },
   sheet: { flex: 1, padding: Space.l, gap: Space.s },
   chapter: { borderWidth: 1, borderRadius: 14, padding: Space.m, gap: 2 },
+  intro: { flex: 1, padding: Space.l, gap: Space.m, justifyContent: 'center', width: '100%', maxWidth: MaxWidth, alignSelf: 'center' },
+  readyRow: { flexDirection: 'row', gap: Space.s, alignItems: 'flex-start' },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: Space.l },
 });

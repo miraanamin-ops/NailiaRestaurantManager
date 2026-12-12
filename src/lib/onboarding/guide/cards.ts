@@ -3,7 +3,7 @@ import { stepState, type FlowStepKey } from "../flow";
 import { defaultOptions, OWN, toneCards, type ToneConfig, type ToneOptions, type Voice } from "../dina/tones";
 import { EMOJI_NO, EMOJI_YES } from "../dina/details-content";
 import { availableChapters, CHAPTERS, type ChapterKey } from "./chapters";
-import { questionsFor, isRecap, resolution, type Facts } from "./questions";
+import { questionById, questionsFor, isRecap, resolution, type Facts } from "./questions";
 import { DEFAULT_PALETTE, type Palette } from "./palette";
 import { catalogById, catalogRecap, catalogSelected, type CatalogQuestion } from "./catalog";
 import { UK_ALLERGENS, type MenuCategory } from "../profile-data";
@@ -96,7 +96,7 @@ function catalogCard(q: CatalogQuestion, f: Facts): AskedQuestion {
   return {
     text: q.text(f),
     card: card(q.id, {
-      options: options.map((o) => ({ id: o.id, label: o.label, ...(o.short ? { short: o.short } : {}), ...(o.body ? { body: o.body } : {}) })),
+      options: options.map((o) => ({ id: o.id, label: o.label, ...(o.short ? { short: o.short } : {}), ...(o.body ? { body: o.body } : {}), ...(o.group ? { group: o.group } : {}) })),
       multi: q.kind === "many",
       confirm: q.decision,
       // Every question can be skipped on its own (a skipped essential one is a gap).
@@ -148,8 +148,15 @@ export const QUIETS: Record<string, { label: string; start: string; end: string 
   q0_10: { label: "Midnight to 10am", start: "00:00", end: "10:00" },
 };
 
-// The question as code asks it, with its card. null: not one of code's questions.
+// The question as code asks it, with its card, headed by the question's short name
+// ("Logo", "Booking link"; review of 11 Dec 2026). null: not one of code's questions.
 export function askFor(id: string, f: Facts, inputs: CardInputs): AskedQuestion | null {
+  const asked = askWithoutTitle(id, f, inputs);
+  const label = questionById(id)?.label;
+  return asked && label ? { ...asked, card: { ...asked.card, title: label } } : asked;
+}
+
+function askWithoutTitle(id: string, f: Facts, inputs: CardInputs): AskedQuestion | null {
   const r = f.r;
   const cat = catalogById.get(id);
   if (cat) return catalogCard(cat, f);

@@ -4,18 +4,19 @@
 // after a tool call that code has checked (never because the AI says so).
 // The web chat and WhatsApp both run on this, so they always agree.
 
-// In chapter order (guide/chapters.ts groups them, 7 Nov 2026): who you are,
-// Google, how you look and sound, your menu, offers, customers and complaints,
+// In chapter order (guide/chapters.ts groups them, 7 Nov 2026; hours moved up to
+// straight after Google on 12 Dec 2026): who you are, Google, your hours and common
+// questions, how you look and sound, your menu, offers, customers and complaints,
 // sales and team, your calendar, working together.
 export const FLOW_STEPS = [
   "hello",
   "google",
+  "hours_faqs",
   "look",
   "tone",
   "menu",
   "rewards",
   "make_it_right",
-  "hours_faqs",
   "customers_qr",
   "sales",
   "team",

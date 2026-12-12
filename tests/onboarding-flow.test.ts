@@ -30,14 +30,14 @@ import {
 const T = "2026-10-28T10:00:00.000Z";
 const LATER = "2026-10-28T11:00:00.000Z";
 // In chapter order (7 Nov 2026); languages and key dates comes later.
-const ASKED: FlowStepKey[] = ["hello", "google", "look", "tone", "menu", "rewards", "make_it_right", "hours_faqs", "customers_qr", "sales", "team", "languages_dates", "approvals_timing"];
+const ASKED: FlowStepKey[] = ["hello", "google", "hours_faqs", "look", "tone", "menu", "rewards", "make_it_right", "customers_qr", "sales", "team", "languages_dates", "approvals_timing"];
 
 const hello = (s: FlowState = {}) => complete(s, "hello", "done", { owner_name: "Amina", restaurant_name: "Ember & Spice Grill" }, T);
 const all = (fn: (s: FlowState, k: FlowStepKey) => FlowState, start: FlowState = hello()) => availableSteps().filter((k) => k !== "hello").reduce(fn, start);
 
 describe("the steps", () => {
   test("thirteen in chapter order (7 Nov 2026); only Hello can't be skipped and has no unlock line", () => {
-    expect(FLOW_STEPS).toEqual(["hello", "google", "look", "tone", "menu", "rewards", "make_it_right", "hours_faqs", "customers_qr", "sales", "team", "languages_dates", "approvals_timing"]);
+    expect(FLOW_STEPS).toEqual(["hello", "google", "hours_faqs", "look", "tone", "menu", "rewards", "make_it_right", "customers_qr", "sales", "team", "languages_dates", "approvals_timing"]);
     for (const k of FLOW_STEPS) {
       expect(STEP_DEFS[k].skippable).toBe(k !== "hello");
       expect(Boolean(STEP_DEFS[k].unlock)).toBe(k !== "hello");
@@ -66,18 +66,18 @@ describe("where the owner is", () => {
 
   test("skipping, finishing in part and finishing all move Dina on", () => {
     let s = skip(hello(), "google", T);
+    expect(currentStep(s)).toBe("hours_faqs");
+    s = complete(s, "hours_faqs", "partial", { hours: true }, T);
     expect(currentStep(s)).toBe("look");
-    s = complete(s, "look", "partial", { logo: true }, T);
+    s = complete(s, "look", "done", { logo: true }, T);
     expect(currentStep(s)).toBe("tone");
-    s = complete(s, "tone", "done", { praise: "warm" }, T);
-    expect(currentStep(s)).toBe("menu");
     expect(progress(s)).toMatchObject({ position: 5, done: 2, resolved: 4 });
   });
 
   test("a step waiting on someone else (Google accepting our invite) doesn't hold the owner up", () => {
     const s = wait(hello(), "google", "google_acceptance", { invited: true }, T);
     expect(statusOf(s, "google")).toBe("in_progress");
-    expect(currentStep(s)).toBe("look");
+    expect(currentStep(s)).toBe("hours_faqs");
     // Coming back to it keeps it waiting; finishing it later makes it done.
     expect(enter(s, "google", LATER)).toBe(s);
     const done = complete(s, "google", "done", { accepted: true }, LATER);
@@ -222,7 +222,8 @@ describe("setup gaps", () => {
     const now = new Date(T);
     expect(pickNudge([gap("tone"), gap("menu"), gap("google")], now).pick?.step_key).toBe("google");
     expect(pickNudge([gap("hours_faqs"), gap("tone"), gap("menu")], now).pick?.step_key).toBe("menu");
-    expect(pickNudge([gap("hours_faqs"), gap("make_it_right"), gap("tone")], now).pick?.step_key).toBe("tone");
+    expect(pickNudge([gap("hours_faqs"), gap("make_it_right"), gap("tone")], now).pick?.step_key).toBe("hours_faqs");
+    expect(pickNudge([gap("make_it_right"), gap("tone")], now).pick?.step_key).toBe("tone");
     expect(STEP_DEFS.sales.gapPriority).toBeLessThan(STEP_DEFS.menu.gapPriority);
     expect(STEP_DEFS.google.gapPriority).toBeLessThan(STEP_DEFS.sales.gapPriority);
     expect(pickNudge([], now)).toEqual({ pick: null, autoDismiss: [] });

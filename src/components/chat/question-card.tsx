@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { card, primary, secondary } from "./styles";
+import { ChoiceList } from "./choice-list";
 import type { QuestionCardData, QuestionOption } from "./types";
 import { UploadCard } from "./upload-card";
 import { AllergenGrid, initialGrid, type GridValue } from "./allergen-grid";
@@ -90,61 +91,8 @@ export function QuestionCard({
       )}
 
       {options.length > 0 && !data.grid && (
-        <div role={data.multi ? "group" : "radiogroup"} aria-label="Choices" className={data.layout === "cards" ? "grid gap-3 sm:grid-cols-2" : data.layout === "swatches" ? "grid gap-2 sm:grid-cols-2" : "flex flex-wrap gap-2"}>
-          {options.map((o) => {
-            const on = picked.includes(o.id);
-            if (data.layout === "buttons")
-              return (
-                <button
-                  key={o.id}
-                  type="button"
-                  role={data.multi ? "checkbox" : "radio"}
-                  aria-checked={on}
-                  disabled={disabled}
-                  onClick={() => tap(o)}
-                  className={`${secondary} ${on ? "!border-signal !bg-signal/15 !opacity-100" : ""}`}
-                >
-                  {o.label}
-                </button>
-              );
-            return (
-              <button
-                key={o.id}
-                type="button"
-                role={data.multi ? "checkbox" : "radio"}
-                aria-checked={on}
-                disabled={disabled}
-                onClick={() => tap(o)}
-                className={`min-h-12 rounded-2xl border p-4 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal ${
-                  on ? "border-signal bg-signal/10" : "border-ink-700 bg-ink-900 hover:border-signal/60"
-                } ${disabled && !on ? "opacity-50" : ""}`}
-              >
-                <span className="flex items-center justify-between gap-3">
-                  <span className="flex items-center gap-3">
-                    {o.swatches?.length ? (
-                      <span aria-hidden className="flex -space-x-1.5">
-                        {o.swatches.map((c) => (
-                          <span key={c} className="h-8 w-8 rounded-full ring-2 ring-ink-900" style={{ background: c }} />
-                        ))}
-                      </span>
-                    ) : null}
-                    <span className="text-[15px] font-semibold text-mist">{o.label}</span>
-                  </span>
-                  <span aria-hidden className={`h-5 w-5 shrink-0 rounded-full border-2 ${on ? "border-signal bg-signal" : "border-ink-700"}`} />
-                </span>
-                {o.body && <span className="mt-2 block whitespace-pre-line text-[14px] leading-relaxed text-fog">{o.body}</span>}
-                {o.swatches?.length ? <span className="mt-1 block font-mono text-[12px] text-fog">{o.swatches.join(" · ")}</span> : null}
-              </button>
-            );
-          })}
-        </div>
+        <ChoiceList options={options} picked={picked} multi={data.multi} max={data.max} disabled={disabled} onTap={(o) => tap(o as QuestionOption)} />
       )}
-
-      {data.multi && data.max && !disabled ? (
-        <p aria-live="polite" className={`text-[13px] ${picked.length >= data.max ? "text-signal" : "text-fog"}`}>
-          {picked.length} of {data.max} chosen
-        </p>
-      ) : null}
 
       {needsWords && !disabled && (
         <label className="block text-[14px] text-fog">

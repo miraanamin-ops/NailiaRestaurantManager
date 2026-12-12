@@ -27,20 +27,21 @@ const through2 = () => {
   let d = withRecord(s.hello!.data, recapId("restaurant"), "answered", T);
   for (const id of CH1) d = withRecord(d, id, "answered", T);
   s = { ...s, hello: { ...s.hello!, data: d } };
-  return skip(s, "google", T);
+  // Google, then hours and common questions (moved up after Google, 12 Dec 2026).
+  return skip(skip(s, "google", T), "hours_faqs", T);
 };
 
 describe("the chapters", () => {
   test("every step of setup is in one chapter, in the flow's order; Google has no recap", () => {
     expect(chapterOrder()).toEqual(availableSteps());
-    expect(availableChapters().map((c) => c.key)).toEqual(["restaurant", "google", "look_voice", "menu", "offers", "customers", "sales_team", "calendar", "working"]);
+    expect(availableChapters().map((c) => c.key)).toEqual(["restaurant", "google", "hours", "look_voice", "menu", "offers", "customers", "sales_team", "calendar", "working"]);
     expect(CHAPTERS.google.recap).toBe(false);
     expect(questionsFor("google", facts({})).map((q) => q.id)).toEqual(["google.base"]);
     expect(questionsFor("tone", facts({})).map((q) => q.id)).toEqual(["tone.praise", "tone.complaint", "tone.sign_off", "tone.emoji", "recap.look_voice"]);
   });
 
   test("a chapter opens with its number, title and what it covers; the words pass Dina's checks", () => {
-    expect(chapterIntro(CHAPTERS.look_voice)).toBe("Chapter 3 of 9: Your look and voice. About 4 minutes on your logo, your colours, your tone and how you sign off.");
+    expect(chapterIntro(CHAPTERS.look_voice)).toBe("Chapter 4 of 10: Your look and voice. About 4 minutes on your logo, your colours, your tone and how you sign off.");
     for (const c of availableChapters()) expect(dinaReplyProblems({ messages: [{ text: chapterIntro(c), component: null }, { text: recapText(c.key), component: null }] })).toEqual([]);
   });
 });
@@ -220,6 +221,7 @@ beforeEach(() => {
     onboarding_steps: [
       { restaurant_id: R, step_key: "hello", status: "done", data: { _outcome: "done", q: Object.fromEntries(["recap.restaurant", ...CH1].map((id) => [id, { status: "answered", at: T }])) }, completed_at: T },
       { restaurant_id: R, step_key: "google", status: "skipped", data: {}, skipped_at: T },
+      { restaurant_id: R, step_key: "hours_faqs", status: "skipped", data: {}, skipped_at: T },
     ],
     onboarding_messages: [],
     onboarding_ai_usage: [],
@@ -268,7 +270,7 @@ describe("chapter 3, answered on the web", () => {
   test("the chapter opens, then each question in turn; every answer is saved as confirmed; the recap closes it", async () => {
     await showNext();
     const said = db.tables.onboarding_messages.filter((m) => m.role === "dina").map((m) => m.body);
-    expect(said).toContain("Chapter 3 of 9: Your look and voice. About 4 minutes on your logo, your colours, your tone and how you sign off.");
+    expect(said).toContain("Chapter 4 of 10: Your look and voice. About 4 minutes on your logo, your colours, your tone and how you sign off.");
     expect(lastDina().parts).toEqual([{ type: "question", q: "look.logo" }]);
 
     // The logo they send: kept as a draft and shown to them; nothing saved until they confirm.

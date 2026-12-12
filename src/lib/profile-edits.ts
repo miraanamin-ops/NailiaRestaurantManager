@@ -58,6 +58,7 @@ export type EditableFields = ProfileFields &
     | "goals"
     | "instagram"
     | "ordering_url"
+    | "ordering_links"
     | "booking_url"
     | "seats"
     | "avg_spend"
@@ -113,6 +114,7 @@ const FIELD_NAMES: Record<keyof EditableFields, string> = {
   goals: "your goals",
   instagram: "Instagram",
   ordering_url: "ordering link",
+  ordering_links: "ordering sites",
   booking_url: "booking link",
   seats: "seats",
   avg_spend: "spend per head",

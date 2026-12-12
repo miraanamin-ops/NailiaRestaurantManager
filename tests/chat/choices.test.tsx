@@ -33,7 +33,7 @@ describe("QuickReplies", () => {
 
   test("every button is a big tap target", () => {
     render(<QuickReplies options={options} onPick={() => {}} />);
-    for (const b of screen.getAllByRole("button")) expect(b.className).toMatch(/\bmin-h-12\b/);
+    for (const b of screen.getAllByRole("button")) expect(b.className).toMatch(/min-h-\[52px\]/);
   });
 });
 

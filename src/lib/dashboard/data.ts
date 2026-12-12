@@ -262,7 +262,7 @@ async function setupList(restaurant: Restaurant, hasSales: boolean): Promise<Set
   ];
 }
 
-// Set up with Dina: her 9 chapters, each with what's still to do and a link that
+// Set up with Dina: her chapters, each with what's still to do and a link that
 // opens the chat there, plus the go-live screen (each agent, ready or what it waits for).
 export async function dinaSetup(restaurant: Restaurant): Promise<SetupView | null> {
   const { data: session } = await getSupabase().from("onboarding_sessions").select("restaurant_id").eq("restaurant_id", restaurant.id).maybeSingle();
