@@ -13,6 +13,7 @@ import { getToday, LoginNeeded, type Today as TodayData } from '@/lib/api';
 import { CATEGORIES, titleIcon, typeIcon } from '@/lib/kinds';
 import { alertsState, registerForAlerts, type AlertsState } from '@/lib/notifications';
 import { useSession } from '@/lib/session';
+import { useBadges } from '@/lib/badges';
 
 function greeting(now = new Date()) {
   const h = now.getHours();
@@ -41,10 +42,12 @@ export default function Today() {
     }
   }, [restaurantId, signOut]);
 
+  const { seen } = useBadges();
   useFocusEffect(
     useCallback(() => {
       load();
-    }, [load]),
+      seen('today');
+    }, [load, seen]),
   );
 
   async function refresh() {
@@ -72,6 +75,31 @@ export default function Today() {
             {me?.firstName ? `, ${me.firstName}` : ''}
           </T>
         </View>
+
+        {data?.setup?.length ? (
+          <Card tone="amber">
+            <T kind="heading">Finish setting up</T>
+            <T kind="small" quiet>
+              A few things left. Each one helps DinerAI do more for you.
+            </T>
+            {data.setup.map((t) => (
+              <Pressable
+                key={t.key}
+                onPress={() => router.push({ pathname: '/setup', params: { step: t.step } })}
+                accessibilityRole="button"
+                accessibilityHint="Opens setup at this chapter"
+                style={({ pressed }) => [styles.setupRow, { borderColor: c.border, opacity: pressed ? 0.7 : 1 }]}>
+                <View style={{ flex: 1 }}>
+                  <T style={{ fontWeight: '600' }}>{t.title}</T>
+                  <T kind="small" quiet>
+                    {t.left ? `${t.left} ${t.left === 1 ? 'thing' : 'things'} left` : t.status}
+                  </T>
+                </View>
+                <Icon name="chevron-forward" size={18} color={c.textSecondary} />
+              </Pressable>
+            ))}
+          </Card>
+        ) : null}
 
         {error && (
           <Card tone="amber">
@@ -259,6 +287,7 @@ export default function Today() {
 }
 
 const styles = StyleSheet.create({
+  setupRow: { flexDirection: 'row', alignItems: 'center', gap: Space.s, paddingVertical: Space.s + 2, borderTopWidth: StyleSheet.hairlineWidth, minHeight: 52 },
   fill: { flex: 1 },
   list: { gap: Space.m, padding: Space.m, paddingTop: Space.xs, paddingBottom: Space.xl * 2, width: '100%', maxWidth: MaxWidth, alignSelf: 'center' },
   hello: { gap: Space.s, marginBottom: Space.xs },

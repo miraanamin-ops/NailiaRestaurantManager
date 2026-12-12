@@ -19,6 +19,7 @@ import { LockScreen } from '@/components/lock-screen';
 import { Colors } from '@/constants/theme';
 import { decide } from '@/lib/api';
 import { onTap } from '@/lib/notifications';
+import { BadgesProvider } from '@/lib/badges';
 import { SessionProvider, useSession } from '@/lib/session';
 
 SplashScreen.preventAutoHideAsync();
@@ -31,7 +32,9 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemeProvider value={{ ...base, colors: { ...base.colors, background: c.background, card: c.card, text: c.text, border: c.border, primary: c.tint } }}>
         <SessionProvider>
-          <RootNavigator />
+          <BadgesProvider>
+            <RootNavigator />
+          </BadgesProvider>
         </SessionProvider>
       </ThemeProvider>
     </GestureHandlerRootView>
@@ -75,13 +78,16 @@ function RootNavigator() {
           <Stack.Screen name="customers" options={{ headerShown: true, title: 'Customers', headerBackTitle: 'More' }} />
           <Stack.Screen name="settings" options={{ headerShown: true, title: 'Settings', headerBackTitle: 'More' }} />
           <Stack.Screen name="help" options={{ headerShown: true, title: 'Help', headerBackTitle: 'More' }} />
+          <Stack.Screen name="history" options={{ headerShown: true, title: 'History', headerBackTitle: 'More' }} />
+          <Stack.Screen name="review" options={{ headerShown: true, title: 'Business review', headerBackTitle: 'Back' }} />
           <Stack.Screen name="report/[token]" options={{ headerShown: true, title: 'Report', headerBackTitle: 'Reports' }} />
         </Stack.Protected>
         <Stack.Protected guard={signedIn && stage === 'pay'}>
           <Stack.Screen name="subscribe" />
         </Stack.Protected>
-        <Stack.Protected guard={signedIn && stage === 'setup'}>
-          <Stack.Screen name="setup" />
+        {/* Setup: the whole screen while setting up; afterwards opened from Today's "Finish setting up". */}
+        <Stack.Protected guard={signedIn && stage !== 'pay'}>
+          <Stack.Screen name="setup" options={{ gestureEnabled: stage !== 'setup' }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="sign-in" />

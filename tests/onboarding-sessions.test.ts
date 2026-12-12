@@ -90,7 +90,7 @@ describe("changing steps", () => {
     const { session } = await completeStep(A, "google", "done", { connected: true });
     expect(db.tables.setup_gaps.find((g) => g.step_key === "google")?.resolved_at).toBeTruthy();
     expect(db.tables.setup_gaps).toHaveLength(2);
-    expect(session.current_step).toBe("look");
+    expect(session.current_step).toBe("hours_faqs");
   });
 
   test("Hello can't be skipped: nothing is saved", async () => {

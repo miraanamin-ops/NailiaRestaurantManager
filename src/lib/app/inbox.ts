@@ -84,7 +84,11 @@ async function viewsFor(restaurantId: string, drafts: Draft[]): Promise<Map<stri
 export async function inboxCards(restaurantId: string, opts: { views?: boolean } = {}): Promise<InboxCard[]> {
   // Anything whose moment has passed expires first (a rota for a week that started...).
   await expirePast(restaurantId);
-  const drafts = await waitingDrafts(restaurantId);
+  return sortCards(await cardsFor(restaurantId, await waitingDrafts(restaurantId), opts));
+}
+
+// Drafts as the app's cards (also History's full view of a past item, lib/app/history.ts).
+export async function cardsFor(restaurantId: string, drafts: Draft[], opts: { views?: boolean } = {}): Promise<InboxCard[]> {
   if (!drafts.length) return [];
   const reviewIds = new Set(drafts.map((d) => d.review_id).filter(Boolean));
   const reviews = reviewIds.size ? (await google().listReviews(restaurantId)).filter((r) => reviewIds.has(r.id)) : [];
@@ -98,8 +102,7 @@ export async function inboxCards(restaurantId: string, opts: { views?: boolean }
   const campaignName = new Map(campaigns.map((c) => [c.draft_id, c.name]));
   const birthdays = new Set(campaigns.filter((c) => c.segment === "birthdays_7d").map((c) => c.draft_id));
   const views = opts.views === false ? new Map<string, CardView>() : await viewsFor(restaurantId, drafts);
-  return sortCards(
-    drafts.map((d) =>
+  return drafts.map((d) =>
       toCard(d, {
         review: d.review_id ? (byReview.get(d.review_id) ?? null) : null,
         campaignName: campaignName.get(d.id) ?? null,
@@ -109,14 +112,13 @@ export async function inboxCards(restaurantId: string, opts: { views?: boolean }
         birthday: birthdays.has(d.id),
         view: views.get(d.id) ?? null,
       }),
-    ),
-  );
+    );
 }
 
 export async function todayFor(restaurant: Restaurant, now = new Date()) {
   const day = (offset: number) => londonYmd(new Date(now.getTime() - offset * 86_400_000));
-  const { rotaToday } = await import("./rota");
-  const [cards, sales, done, rota] = await Promise.all([
+  const [{ rotaToday }, { setupTilesFor }] = await Promise.all([import("./rota"), import("./setup-tiles")]);
+  const [cards, sales, done, rota, setup] = await Promise.all([
     inboxCards(restaurant.id, { views: false }),
     getSupabase()
       .from("sales_days")
@@ -128,6 +130,8 @@ export async function todayFor(restaurant: Restaurant, now = new Date()) {
     doneTally(restaurant.id, new Date(now.getTime() - 86_400_000), now),
     // Who's on today (this week's rota), for Today's card; never in the way of the rest.
     rotaToday(restaurant).catch((err) => (console.error("Today's rota failed", err), null)),
+    // "Finish setting up": a tile per unfinished chapter.
+    setupTilesFor(restaurant),
   ]);
   const amount = (d: string) => {
     const row = sales.find((s) => s.day === d);
@@ -139,6 +143,7 @@ export async function todayFor(restaurant: Restaurant, now = new Date()) {
     waiting: { ...waitingSummary(cards), next: cards.slice(0, 3).map((c) => ({ id: c.id, title: c.title, urgent: c.urgent })), tiles: typeTiles(cards) },
     done,
     rota,
+    setup,
   };
 }
 

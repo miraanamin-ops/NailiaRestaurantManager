@@ -144,6 +144,7 @@ export type Today = {
   waiting: { count: number; line: string; next: { id: string; title: string; urgent: boolean }[]; tiles?: TypeTile[] };
   done: string[];
   rota?: TodayRota; // who's on today, from this week's rota
+  setup?: { key: string; title: string; step: string; left: number; status: string }[]; // unfinished chapters of setup
 };
 export type DecideBody = { action: 'approve' | 'skip' | 'look' | 'nophoto' } | { action: 'look'; look: string } | { action: 'photo'; path: string } | { action: 'edit'; instructions: string } | { action: 'reason'; reason: string };
 export type DecideResult = { ok: true; replies: string[]; card: InboxCard | null };
@@ -452,3 +453,22 @@ export type AppRotaWeek = {
 };
 export type TodayRota = { date: string; closed: boolean; suggested: boolean; shifts: AppShift[] } | null;
 export const getRota = (r: string | null) => api<{ today: string; thisWeek: AppRotaWeek; nextWeek: AppRotaWeek }>(`/api/app/rota${q(r)}`);
+
+// History in More (review fixes, round 4): past items by type, and one with its full view.
+export type HistoryItem = { id: string; group: 'rotas' | 'emails' | 'posts' | 'replies' | 'expired' | 'other'; kind: string; title: string; status: string; at: string; preview: string };
+export const getHistory = (r: string | null) => api<{ items: HistoryItem[] }>(`/api/app/history${q(r)}`);
+export const getHistoryItem = (r: string | null, id: string) => api<{ card: InboxCard; status: string }>(`/api/app/history/${encodeURIComponent(id)}${q(r)}`);
+
+// The business review (review fixes, round 4): the website's /review page as data.
+export type BusinessReview = {
+  status: 'none' | 'running' | 'ready';
+  name: string;
+  lines: string[];
+  backlog: { unanswered: number; drafted: number; positiveReady: number; negative: number } | null;
+  profile: { score: number; items: { key: string; label: string; points: number; max: number }[]; steps: { label: string; text: string }[]; asks: string[] } | null;
+  themes: { summary: string | null; praises: string[]; complaints: { label: string; count: number; example?: string | null }[]; action: string | null } | null;
+  rivals: { ours: { rating: number; count: number } | null; list: { id: string; name: string; rating: number | null; count: number | null }[] } | null;
+  planned: { id: string; kind: string; status: string; content: string; audience: string | null }[];
+  posters: { size: string; url: string }[];
+};
+export const getBusinessReview = (r: string | null) => api<BusinessReview>(`/api/app/review${q(r)}`);

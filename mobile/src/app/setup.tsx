@@ -4,6 +4,7 @@
 // photos come straight from the camera. At the end: turn on alerts (asked here, with
 // the reason, never on first open), then the five tabs.
 import * as DocumentPicker from 'expo-document-picker';
+import { router, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -35,7 +36,7 @@ const DINA_WAIT: WaitLine[] = [
 
 export default function Setup() {
   const c = usePalette();
-  const { restaurantId, reloadMe, signOut, me } = useSession();
+  const { restaurantId, reloadMe, signOut, me, stage } = useSession();
   const [messages, setMessages] = useState<SetupMessage[] | null>(null);
   const [chosen, setChosen] = useState<Record<string, string>>({});
   const [progress, setProgress] = useState<SetupProgress | null>(null);
@@ -46,6 +47,9 @@ export default function Setup() {
   const [chapters, setChapters] = useState(false);
   const [alerts, setAlerts] = useState(false);
   const [intro, setIntro] = useState(false);
+  const { step } = useLocalSearchParams<{ step?: string }>();
+  const jumped = useRef(false);
+  const finishedSetup = stage === 'ready';
   const busy = useRef(false);
 
   const send = useCallback(
@@ -85,9 +89,14 @@ export default function Setup() {
         setSkippable(s.skippable);
         // The very first visit: "Before you start" first; its button makes Dina say hello.
         if (s.needsStart) setIntro(true);
+        // From Today's "Finish setting up": straight to that chapter.
+        else if (typeof step === 'string' && /^[a-z_]{2,30}$/.test(step) && !jumped.current) {
+          jumped.current = true;
+          send({ kind: 'jump', step }, "Let's do this now");
+        }
       })
       .catch((err) => (err instanceof LoginNeeded ? signOut() : setError("Can't reach DinerAI. Check your signal and try again.")));
-  }, [restaurantId, send, signOut]);
+  }, [restaurantId, send, signOut, step]);
 
   // camera: one photo (a menu page); photos: from the library, up to 10; files: a PDF, CSV or Excel file.
   async function upload(mode: 'camera' | 'photos' | 'files', accept: 'photo' | 'document' | 'spreadsheet' | 'any' = 'any') {
@@ -191,6 +200,7 @@ export default function Setup() {
               ) : null}
             </View>
             {progress?.chapters?.length ? <Button label="Chapters" kind="plain" small icon="list-outline" onPress={() => setChapters(true)} /> : null}
+            {finishedSetup ? <Button label="Done" kind="plain" small onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
           </View>
           {progress?.chapters?.length ? (
             <View style={styles.steps} accessible accessibilityLabel={`${progress.chapters.filter((ch) => ch.status === 'done').length} of ${progress.chapters.length} chapters done`}>

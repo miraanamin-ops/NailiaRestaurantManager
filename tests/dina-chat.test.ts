@@ -81,13 +81,14 @@ describe("what the chat draws", () => {
     state = wait(state, "google", "google_acceptance", {}, T);
     state = skip(state, "tone", T);
     const p = progressFrom(state, "make_it_right");
-    // In chapter order (7 Nov 2026): hello, google, look, tone, menu, rewards, make_it_right, ...
-    expect(p).toMatchObject({ position: 7, total: 13, chapter: { n: 6, total: 9, title: "Customers and complaints" } });
-    expect(p.steps.map((s) => s.status)).toEqual(["done", "waiting", "not_started", "skipped", "not_started", "not_started", "in_progress", ...Array(6).fill("not_started")]);
+    // In chapter order (hours after Google since 12 Dec 2026): hello, google, hours_faqs, look, tone, menu, rewards, make_it_right, ...
+    expect(p).toMatchObject({ position: 8, total: 13, chapter: { n: 7, total: 10, title: "Customers and complaints" } });
+    expect(p.steps.map((s) => s.status)).toEqual(["done", "waiting", "not_started", "not_started", "skipped", "not_started", "not_started", "in_progress", ...Array(5).fill("not_started")]);
     // The chapters the owner sees: Google waits, the look and voice chapter is half there (the tone skipped).
     expect(p.chapters?.map((c) => [c.key, c.status])).toEqual([
       ["restaurant", "done"],
       ["google", "waiting"],
+      ["hours", "not_started"],
       ["look_voice", "in_progress"],
       ["menu", "not_started"],
       ["offers", "not_started"],
@@ -237,7 +238,7 @@ describe("the chat endpoint", () => {
     expect(status).toBe(200);
     expect(events.map((e) => e.type)).toEqual(["typing", "status", "message", "message", "state", "done"]);
     expect(events.filter((e) => e.type === "message").map((e) => (e as { message: { text: string } }).message.text)).toEqual(["Lovely, saved.", "Next, your tone."]);
-    expect(events.find((e) => e.type === "state")).toMatchObject({ skippable: true, progress: { position: 4, total: 13, chapter: { n: 3, title: "Your look and voice" } } });
+    expect(events.find((e) => e.type === "state")).toMatchObject({ skippable: true, progress: { position: 5, total: 13, chapter: { n: 4, title: "Your look and voice" } } });
     expect(dinaTurn).toHaveBeenCalledWith(expect.objectContaining({ restaurantId: R, channel: "web", event: "message", text: "We're a halal grill", externalId: clientId }));
   });
 

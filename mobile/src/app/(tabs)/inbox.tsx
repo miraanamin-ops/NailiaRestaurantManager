@@ -13,6 +13,7 @@
 import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useBadges } from '@/lib/badges';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Alert, KeyboardAvoidingView, Linking, LayoutAnimation, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -83,17 +84,19 @@ export default function Inbox() {
     toastTimer.current = setTimeout(() => setToast(null), 4000);
   }, []);
 
+  const { refresh: refreshBadges } = useBadges();
   const load = useCallback(async () => {
     try {
       setError(null);
       const list = (await getInbox(restaurantId)).cards;
       setCards(list);
       setBadge(list.length);
+      refreshBadges();
     } catch (err) {
       if (err instanceof LoginNeeded) return signOut();
       setError("Can't reach DinerAI. Pull down to try again.");
     }
-  }, [restaurantId, signOut]);
+  }, [restaurantId, signOut, refreshBadges]);
 
   useFocusEffect(
     useCallback(() => {
@@ -487,6 +490,8 @@ function Round({ icon, label, onPress, tone, disabled }: { icon: IconName; label
 }
 
 // One item: the closed card, and the full draft when opened.
+const QUICK_DELETE = ['special_idea', 'email_campaign', 'promotion', 'import_welcome'];
+
 function Row({ card, open, busy, onToggle, onApprove, onDelete, onEdit, onFull, onPhoto }: { card: InboxCard; open: boolean; busy: boolean; onToggle: () => void; onApprove: () => void; onDelete: () => void; onEdit: () => void; onFull: () => void; onPhoto: (from: 'camera' | 'library' | 'none') => void }) {
   const c = usePalette();
   const category = categoryOf(card);
@@ -498,6 +503,8 @@ function Row({ card, open, busy, onToggle, onApprove, onDelete, onEdit, onFull, 
   // A tick straight from the closed card only for simple and not-urgent ones.
   const tick = !answer && !photo && (category === 'simple' || category === 'later');
   const preview = card.preview ?? (card.review?.text ? `“${card.review.text}”` : card.body);
+  // Ideas and emails can be deleted straight from the closed row (with the same Undo).
+  const quickDelete = !answer && !photo && QUICK_DELETE.includes(card.kind);
   return (
     <View style={[styles.row, { backgroundColor: category === 'urgent' ? c.emberSoft : c.card, borderColor: category === 'urgent' ? c.ember : card.flagged ? c.amber : c.border, borderLeftColor: colour }]}>
       <View style={styles.rowHead}>
@@ -528,6 +535,7 @@ function Row({ card, open, busy, onToggle, onApprove, onDelete, onEdit, onFull, 
               <Round icon="eye-outline" label={`Open: ${card.title}`} tone={colour} onPress={onToggle} />
             )}
             {canEdit && <Round icon="pencil" label={`Edit: ${card.title}`} tone={c.textSecondary} onPress={onEdit} disabled={busy} />}
+            {quickDelete && <Round icon="trash-outline" label={`Delete: ${card.title}`} tone={c.textSecondary} onPress={onDelete} disabled={busy} />}
           </View>
         )}
       </View>

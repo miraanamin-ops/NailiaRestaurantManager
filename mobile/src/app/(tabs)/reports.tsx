@@ -4,6 +4,7 @@
 //   Rota     this week's and next week's rota (who works when, cost, approved or waiting)
 // Tap a report for its charts, the next 3 actions and the PDF.
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useBadges } from '@/lib/badges';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -47,10 +48,12 @@ export default function Reports() {
       setError("Can't reach DinerAI. Pull down to try again.");
     }
   }, [restaurantId, signOut]);
+  const { seen } = useBadges();
   useFocusEffect(
     useCallback(() => {
       load();
-    }, [load]),
+      seen('reports');
+    }, [load, seen]),
   );
 
   const choose = (v: View3) => {

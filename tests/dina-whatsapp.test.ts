@@ -306,16 +306,18 @@ describe("Dina on WhatsApp, whole turns", () => {
     db.tables.onboarding_sessions[0].current_step = "google";
     db.tables.onboarding_steps.push({ restaurant_id: R, step_key: "hello", status: "done", data: {}, completed_at: "2026-10-30T10:05:00.000Z" });
     db.tables.onboarding_steps.push({ restaurant_id: R, step_key: "google", status: "in_progress", data: {}, started_at: "2026-10-30T10:05:00.000Z" });
+    // Hours and common questions (Dina's, straight after Google since 12 Dec 2026) already dealt with.
+    db.tables.onboarding_steps.push({ restaurant_id: R, step_key: "hours_faqs", status: "skipped", data: {} });
     await whatsapp("skip");
     expect(db.tables.onboarding_steps.find((s) => s.step_key === "google")?.status).toBe("in_progress");
     const ask = db.tables.onboarding_messages.filter((m) => m.role === "dina").at(-1);
     expect(ask).toMatchObject({ body: expect.stringMatching(/^Do the rest of Google later\?/), parts: [{ type: "chapter_skip", chapter: "google" }] });
     await whatsapp("1");
     expect(db.tables.onboarding_steps.find((s) => s.step_key === "google")?.status).toBe("skipped");
-    expect(db.tables.setup_gaps).toEqual([expect.objectContaining({ step_key: "google" })]);
+    expect(db.tables.setup_gaps).toEqual(expect.arrayContaining([expect.objectContaining({ step_key: "google" })]));
     // The next chapter opens with its line, then code's own first question (no Claude call).
     const after = db.tables.onboarding_messages.filter((m) => m.role === "dina").slice(-2);
-    expect(after.map((m) => m.body)[0]).toMatch(/^Chapter 3 of 9: Your look and voice/);
+    expect(after.map((m) => m.body)[0]).toMatch(/^Chapter 4 of 10: Your look and voice/);
     expect(after[1]).toMatchObject({ parts: [{ type: "question", q: "look.logo" }] });
     expect(callDina).not.toHaveBeenCalled();
   });

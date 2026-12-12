@@ -169,6 +169,7 @@ const lastDina = () => db.tables.onboarding_messages.filter((m) => m.role === "d
 
 describe("step 4, making it right", () => {
   test("an offer over the discount cap is refused with the reason; within it, saved to the profile and the step is done", async () => {
+    db.tables.onboarding_steps.push({ restaurant_id: R, step_key: "hours_faqs", status: "skipped", data: {} });
     expect(await tool("save_make_it_right", { offers: ["25% off next time"], handler: "Amina, the owner" })).toEqual({ ok: false, text: expect.stringMatching(/"25% off next time" is more than your 15% discount cap/) });
     expect(r().recovery_offers).toBeNull();
     expect(await tool("save_make_it_right", { offers: ["Invite them back for a free dessert", "Ask them to call us"], handler: "Amina, the owner", contact: "020 7946 0000" })).toMatchObject({ ok: true });
@@ -183,6 +184,8 @@ describe("step 5, the menu", () => {
   beforeEach(() => {
     onStep("menu");
     db.tables.onboarding_steps.push({ restaurant_id: R, step_key: "make_it_right", status: "skipped", data: {} });
+    // Hours come straight after Google since 12 Dec 2026: dealt with already here.
+    db.tables.onboarding_steps.push({ restaurant_id: R, step_key: "hours_faqs", status: "skipped", data: {} });
   });
 
   test("a photo is read into a draft, the reading's doubts flagged and passed on; the cost is logged", async () => {
@@ -277,6 +280,9 @@ describe("step 6, hours and FAQs", () => {
     await turn("parking behind, deliveroo, step free, high chairs, room upstairs for 30");
     expect(Object.keys(r().faqs)).toHaveLength(7);
 
+    // Hours and common questions is its own chapter now (12 Dec 2026): its recap closes it.
+    const { confirmRecap } = await import("@/lib/onboarding/guide/answer");
+    await confirmRecap(R, "hours", "web");
     // Bookings was passed on: the step is half done, and a setup gap asks for it later.
     expect(step("hours_faqs")?.status).toBe("partial");
     const gap = () => (db.tables.setup_gaps as { step_key: string; unlock_text: string; resolved_at: string | null }[]).find((g) => g.step_key === "hours_faqs");

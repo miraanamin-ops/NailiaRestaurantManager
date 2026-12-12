@@ -9,6 +9,7 @@ import { ActivityIndicator, Alert, Modal, NativeModules, Pressable, ScrollView, 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { money } from '@/components/charts';
+import { RotaGrid } from '@/components/rota-grid';
 import { RotaWeek } from '@/components/rota-week';
 import { Avatar, Button, Icon, Panel, T, usePalette } from '@/components/ui';
 import { Space } from '@/constants/theme';
@@ -301,7 +302,12 @@ export function CardViewFull({ card, onUseLook, onPhoto, busy = false }: { card:
   }
   return (
     <ScrollView contentContainerStyle={styles.fullPad}>
-      {view.type === 'rota' && <RotaWeek week={view.week} next inInbox />}
+      {view.type === 'rota' && (
+        <>
+          <RotaGrid week={view.week} />
+          <RotaWeek week={view.week} next inInbox />
+        </>
+      )}
       {view.type === 'google_post' && (
         <Panel style={{ padding: 0 }}>
           <GooglePost view={view} />

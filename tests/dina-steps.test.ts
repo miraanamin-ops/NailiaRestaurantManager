@@ -274,14 +274,14 @@ describe("the Google step, whole turns", () => {
     await turn("No we don't have one");
     expect(step("google")).toMatchObject({ status: "skipped", data: { answers: { has_profile: "no" } } });
     expect(db.tables.setup_gaps).toEqual([expect.objectContaining({ step_key: "google" })]);
-    expect(db.tables.onboarding_sessions[0].current_step).toBe("look");
+    expect(db.tables.onboarding_sessions[0].current_step).toBe("hours_faqs");
   });
 
   test("not an owner on it: waiting on whoever is (Dina moves on); a device answer records when the steps were shown", async () => {
     callDina.mockResolvedValueOnce(answer([{ text: "Only owners can add people. Here's a message to forward.", component: { type: "google_forward" } }], { google_notes: { has_profile: "yes", is_owner: "no" } }));
     await turn("I'm not the owner on it");
     expect(step("google")).toMatchObject({ status: "in_progress", waiting_on: "profile_owner" });
-    expect(db.tables.onboarding_sessions[0].current_step).toBe("look");
+    expect(db.tables.onboarding_sessions[0].current_step).toBe("hours_faqs");
 
     db.tables.onboarding_steps = db.tables.onboarding_steps.filter((s) => s.step_key !== "google");
     db.tables.onboarding_sessions[0].current_step = "google";
@@ -460,7 +460,7 @@ describe("notes only count on their own open step", () => {
     db.tables.onboarding_sessions[0].current_step = "tone";
     callDina.mockResolvedValueOnce(answer([{ text: "Next, your tone.", component: { type: "tone_choices", voice: "praise" } }], { google_notes: { device: "laptop" } }));
     await turn("ok");
-    expect(db.tables.onboarding_sessions[0].current_step).toBe("look");
+    expect(db.tables.onboarding_sessions[0].current_step).toBe("hours_faqs");
     expect(step("google")?.data).not.toHaveProperty("answers");
   });
 

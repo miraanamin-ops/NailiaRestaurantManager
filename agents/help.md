@@ -59,6 +59,24 @@ urgent alerts arrive as notifications.
   with each day's cost, an email shows how it will look, a Google post shows how it will
   look on Google, and an hours or menu change shows what's on Google now and after. Tap it
   (or **Full screen**) to see it full size, with the same buttons along the bottom.
+- **Badges on the tabs**: the Inbox tab shows how many things are waiting (and so does
+  the app's icon on your home screen); Today, Chat and Reports show a dot when something
+  new has arrived since you last opened them.
+- **Finish setting up** (on Today): if any chapter of setup isn't finished, Today lists
+  it ("Your menu: 2 things left"); tap one to carry on with Dina at that chapter, and
+  **Done** at the top takes you back. It disappears once every chapter is done.
+- **History** (**More**, then **History**): everything already decided, newest first, by
+  type: rotas, emails and offers, Google posts, review replies, and what expired ("Not
+  sent: expired"). Tap one to see it in full.
+- **Quick delete**: on a closed Idea or Email in the Inbox, the bin deletes it straight
+  away, with the same 5 seconds to tap **Undo**.
+- **Rota in full**: open a suggested rota and tap it (or **Full screen**) for the week as
+  a grid: your team down the side, the days across, each shift's times in the boxes and
+  open shifts marked in orange; slide sideways for the rest of the week. The day by day
+  list with each day's cost is underneath.
+- **Business review**: the message about your business review opens it in the app
+  (your Google profile score, replies waiting, what customers say, nearby rivals, what's
+  planned and your QR poster), with **Go through it in Chat** to start.
 - **Chat**: opens as a full page. **‹ Inbox** at the top left (or a swipe right) takes you
   back. For a bigger job (an offer, a rota change, a numbers question) you get "On it, back
   in a minute" straight away; the answer appears in the chat when it's ready.

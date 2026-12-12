@@ -14,6 +14,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useBadges } from '@/lib/badges';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInUp, useAnimatedKeyboard, useAnimatedStyle } from 'react-native-reanimated';
@@ -90,12 +91,20 @@ export default function Conversation() {
 
   // Fresh on opening the tab, then every 15 seconds while it's open (an alert or a
   // draft from the morning job lands in the same conversation).
+  const { seen } = useBadges();
   useFocusEffect(
     useCallback(() => {
       load();
-      const timer = setInterval(load, POLL_MS);
-      return () => clearInterval(timer);
-    }, [load]),
+      seen('chat');
+      const timer = setInterval(() => {
+        load();
+        seen('chat');
+      }, POLL_MS);
+      return () => {
+        clearInterval(timer);
+        seen('chat');
+      };
+    }, [load, seen]),
   );
 
   // DinerAI said "On it" and is still working: look for its reply every few seconds.

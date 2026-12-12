@@ -104,6 +104,7 @@ export default function More() {
         <Card>
           <ListRow title="Customers" sub="Your list, QR codes, import and export" lead={<IconTile name="people-outline" />} onPress={() => router.push('/customers')} />
           <ListRow title="Settings" sub="Hours, offers, how replies sound, timing, alerts" lead={<IconTile name="options-outline" />} onPress={() => router.push('/settings')} />
+          <ListRow title="History" sub="Rotas, emails, posts and replies, and what expired" lead={<IconTile name="time-outline" />} onPress={() => router.push('/history')} />
           <ListRow title="Recommend a restaurant" sub="A free month for each one that joins" lead={<IconTile name="gift-outline" tone="signal" />} onPress={recommend} />
           <ListRow title="Help" sub="How everything works, and talk to a person" lead={<IconTile name="help-buoy-outline" />} onPress={() => router.push('/help')} last />
         </Card>
