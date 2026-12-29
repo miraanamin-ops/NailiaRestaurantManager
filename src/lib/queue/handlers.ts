@@ -105,7 +105,7 @@ const morning: JobHandler = {
     const out = await runMorningStep(r, step, now, (job.payload.carry as MorningCarry) ?? {});
     const next = nextMorningStep(step, londonWeekday(now));
     if (next) await enqueueMorningStep(r.id, day, next, now, out.carry);
-    return { step, done: out.done, next, ...(out.brief !== undefined ? { brief: out.brief as Record<string, unknown> } : {}) };
+    return { step, done: out.done, next, ...(out.brief !== undefined ? { brief: out.brief as Record<string, unknown> } : {}), ...(out.email ? { email: out.email } : {}) };
   },
 };
 

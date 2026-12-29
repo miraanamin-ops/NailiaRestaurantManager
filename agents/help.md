@@ -217,6 +217,10 @@ below).
 - **Notifications**: the brief and alerts arrive as notifications from the DinerAI app.
   Turn them on when the app asks (or in your phone's settings), and choose which ones you
   get in **More > Settings**.
+- **No app yet?** Your morning brief and urgent alerts (a 1 to 3 star review, or a customer
+  who wasn't happy) come by email instead, to the email you signed up with, with a button to
+  your approvals on the website (app.dinerai.co.uk/approvals). At most 6 alert emails a day.
+  Once the app is on your phone with notifications on, the emails stop.
 
 ## Approve, Edit, Skip
 
