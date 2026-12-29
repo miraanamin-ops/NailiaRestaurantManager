@@ -1,7 +1,18 @@
 // The app's crash reports (checklist item 11) never carry customer or owner details.
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import ts from "typescript";
 import { describe, expect, test } from "vitest";
 
-import { scrubBreadcrumb, scrubEvent, scrubText, scrubUrl } from "../mobile/src/lib/crash-scrub";
+// The app's file is read as text and converted here: importing it directly makes Vite
+// load mobile/tsconfig.json, which needs the app's own packages (not installed on GitHub).
+const source = readFileSync(join(__dirname, "../mobile/src/lib/crash-scrub.ts"), "utf8");
+const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+const file = join(mkdtempSync(join(tmpdir(), "crash-scrub-")), "crash-scrub.mjs");
+writeFileSync(file, js);
+const { scrubBreadcrumb, scrubEvent, scrubText, scrubUrl } = (await import(pathToFileURL(file).href)) as typeof import("../mobile/src/lib/crash-scrub");
 
 describe("crash report scrubbing", () => {
   test("emails, phone numbers, query strings and link tokens are replaced", () => {
