@@ -9,7 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar, Button, Card, Icon, IconTile, ListRow, Pill, T, TabHeader, usePalette, useTabBarSpace } from '@/components/ui';
 import { Brand, MaxWidth, Space } from '@/constants/theme';
-import { getReferral, getSettings, setPaused } from '@/lib/api';
+import { API_URL, getReferral, getSettings, setPaused } from '@/lib/api';
 import { useSession } from '@/lib/session';
 
 export default function More() {
@@ -109,6 +109,26 @@ export default function More() {
           <ListRow title="Help" sub="How everything works, and talk to a person" lead={<IconTile name="help-buoy-outline" />} onPress={() => router.push('/help')} last />
         </Card>
 
+        <Card>
+          <T kind="label" quiet>
+            On the website
+          </T>
+          <T kind="small" quiet>
+            Not in the app yet. Log in with the same email and password.
+          </T>
+          {WEBSITE_PAGES.map((p, i) => (
+            <ListRow
+              key={p.path}
+              title={p.title}
+              sub={p.sub}
+              lead={<IconTile name={p.icon} />}
+              right={<Icon name="open-outline" color={c.textSecondary} />}
+              onPress={() => Linking.openURL(`${API_URL}${p.path}`)}
+              last={i === WEBSITE_PAGES.length - 1}
+            />
+          ))}
+        </Card>
+
         <Card tone={paused ? 'ember' : undefined}>
           <View style={styles.row}>
             <IconTile name={paused ? 'pause-circle-outline' : 'paper-plane-outline'} tone={paused ? 'ember' : 'signal'} />
@@ -170,6 +190,15 @@ export default function More() {
     </SafeAreaView>
   );
 }
+
+// Pages the app doesn't have yet (decided 29 Dec: launch without them). Never a billing page:
+// Apple doesn't allow pointing iPhone owners to pay elsewhere.
+const WEBSITE_PAGES = [
+  { title: 'Sales', sub: 'Takings, forecasts and your best dishes', path: '/sales', icon: 'bar-chart-outline' },
+  { title: 'Team', sub: 'Your staff and their hours', path: '/staff', icon: 'people-circle-outline' },
+  { title: 'Activity', sub: 'Everything DinerAI did, and when', path: '/log', icon: 'list-outline' },
+  { title: 'Google settings', sub: 'Your Google profile connection', path: '/settings/google', icon: 'logo-google' },
+] as const;
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },

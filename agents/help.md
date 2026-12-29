@@ -123,7 +123,11 @@ urgent alerts arrive as notifications.
   everything at once. Changes are in your activity log, and UNDO in Chat puts the last one
   back.
 - **Not yet in the app**: the activity log, the sales page, adding or editing your team
-  (say it in Chat, or use the web app's Team page), and Google settings.
+  (say it in Chat, or use the web app's Team page), and Google settings. **More > On the
+  website** opens each of them (**Sales**, **Team**, **Activity**, **Google settings**) on
+  app.dinerai.co.uk; log in with the same email and password.
+- **iPhone only on Apple**: the app is for iPhones, not iPads, for now. On an iPad, use the
+  website (app.dinerai.co.uk).
 
 ## Getting started (setup with Dina)
 
