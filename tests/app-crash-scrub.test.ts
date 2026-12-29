@@ -1,5 +1,5 @@
 // The app's crash reports (checklist item 11) never carry customer or owner details.
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -8,13 +8,20 @@ import { describe, expect, test } from "vitest";
 
 // The app's file is read as text and converted here: importing it directly makes Vite
 // load mobile/tsconfig.json, which needs the app's own packages (not installed on GitHub).
-const source = readFileSync(join(__dirname, "../mobile/src/lib/crash-scrub.ts"), "utf8");
-const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
-const file = join(mkdtempSync(join(tmpdir(), "crash-scrub-")), "crash-scrub.mjs");
-writeFileSync(file, js);
-const { scrubBreadcrumb, scrubEvent, scrubText, scrubUrl } = (await import(pathToFileURL(file).href)) as typeof import("../mobile/src/lib/crash-scrub");
+// Vercel's build doesn't get mobile/ (.vercelignore), so there the test is skipped; GitHub
+// runs it on every push.
+const appFile = join(__dirname, "../mobile/src/lib/crash-scrub.ts");
+const hasApp = existsSync(appFile);
+type Scrub = typeof import("../mobile/src/lib/crash-scrub");
+async function loadScrub(): Promise<Scrub> {
+  const js = ts.transpileModule(readFileSync(appFile, "utf8"), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const file = join(mkdtempSync(join(tmpdir(), "crash-scrub-")), "crash-scrub.mjs");
+  writeFileSync(file, js);
+  return (await import(pathToFileURL(file).href)) as Scrub;
+}
+const { scrubBreadcrumb, scrubEvent, scrubText, scrubUrl } = hasApp ? await loadScrub() : ({} as Scrub);
 
-describe("crash report scrubbing", () => {
+describe.skipIf(!hasApp)("crash report scrubbing", () => {
   test("emails, phone numbers, query strings and link tokens are replaced", () => {
     expect(scrubText("Couldn't sign up sara.k+test@gmail.com")).toBe("Couldn't sign up [email]");
     expect(scrubText("Call +44 7700 900123 or 07700900123")).toBe("Call [phone] or [phone]");
