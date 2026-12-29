@@ -1,0 +1,43 @@
+# Robot tests (checklist item 12): builds the app for a simulator (iPhone) and an
+# emulator (Android) on Expo's servers, then runs every flow in .maestro/ on each.
+# Started by hand only, from mobile/:
+#   npx eas-cli workflow:run .eas/workflows/robot-tests.yml
+# Needs MAESTRO_DINERAI_EMAIL and MAESTRO_DINERAI_PASSWORD (the reviewer login that only
+# sees Ember & Spice, item 22) as EAS environment variables in "preview"
+# (expo.dev > the dinerai project > Environment variables). See .maestro/README.md.
+name: Robot tests
+
+jobs:
+  build_ios:
+    type: build
+    params:
+      platform: ios
+      profile: e2e-test
+  build_android:
+    type: build
+    params:
+      platform: android
+      profile: e2e-test
+  robot_ios:
+    needs: [build_ios]
+    type: maestro
+    environment: preview
+    params:
+      build_id: ${{ needs.build_ios.outputs.build_id }}
+      flow_path: &flows
+        - .maestro/log-in.yaml
+        - .maestro/approve-and-undo.yaml
+        - .maestro/delete-with-reason-and-undo-last.yaml
+        - .maestro/edit.yaml
+        - .maestro/chat.yaml
+        - .maestro/notification-tap.yaml
+      retries: 1
+      record_screen: true
+  robot_android:
+    needs: [build_android]
+    type: maestro
+    environment: preview
+    params:
+      build_id: ${{ needs.build_android.outputs.build_id }}
+      flow_path: *flows
+      retries: 1

@@ -1,0 +1,21 @@
+# Log in, see Today and the five tabs, log out, and land back on the log-in screen.
+appId: uk.co.dinerai.app
+name: Log in and out
+---
+- runFlow: _log-in.yaml
+- assertVisible: "Today"
+- assertVisible: "Inbox"
+- assertVisible: "Chat"
+- assertVisible: "Reports"
+- tapOn: "More"
+- scrollUntilVisible:
+    element: "Log out"
+- tapOn: "Log out"
+# The confirm box: its own "Log out" button.
+- tapOn:
+    text: "Log out"
+    index: 1
+- extendedWaitUntil:
+    visible:
+      id: sign-in-email
+    timeout: 15000

@@ -1,0 +1,17 @@
+# Approve the first quick item, then take it back with the 5-second Undo, so nothing is
+# sent and the demo data stays as it was.
+appId: uk.co.dinerai.app
+name: Approve, then Undo
+---
+- runFlow: _log-in.yaml
+- tapOn: "Inbox"
+- extendedWaitUntil:
+    visible: ".* waiting"
+    timeout: 30000
+- tapOn:
+    text: "Approve: .*"
+    index: 0
+- assertVisible: "Approved."
+- tapOn:
+    id: inbox-toast-undo
+- assertNotVisible: "Approved."
