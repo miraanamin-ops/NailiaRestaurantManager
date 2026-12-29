@@ -85,6 +85,7 @@ export default function SignIn() {
             placeholder="you@restaurant.co.uk"
             placeholderTextColor={c.textSecondary}
             accessibilityLabel="Email"
+            testID="sign-in-email"
           />
           <T kind="small" quiet>
             Password
@@ -99,6 +100,7 @@ export default function SignIn() {
             returnKeyType="go"
             onSubmitEditing={submit}
             accessibilityLabel="Password"
+            testID="sign-in-password"
           />
           {error && (
             <T kind="small" style={{ color: c.danger }} accessibilityLiveRegion="polite">
@@ -106,7 +108,7 @@ export default function SignIn() {
             </T>
           )}
         </Card>
-        <Button label="Log in" onPress={submit} busy={busy} />
+        <Button label="Log in" onPress={submit} busy={busy} testID="sign-in-submit" />
         <Button label="Forgot your password?" kind="plain" onPress={() => WebBrowser.openBrowserAsync(`${API_URL}/login/forgot`)} />
         {apple && (
           <AppleAuthentication.AppleAuthenticationButton

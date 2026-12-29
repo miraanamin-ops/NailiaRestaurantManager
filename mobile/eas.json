@@ -7,15 +7,33 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
-      "env": { "EXPO_PUBLIC_API_URL": "https://app.dinerai.co.uk" }
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://app.dinerai.co.uk"
+      }
     },
     "preview": {
       "distribution": "internal",
-      "env": { "EXPO_PUBLIC_API_URL": "https://app.dinerai.co.uk" }
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://app.dinerai.co.uk"
+      }
     },
     "production": {
       "autoIncrement": true,
-      "env": { "EXPO_PUBLIC_API_URL": "https://app.dinerai.co.uk" }
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://app.dinerai.co.uk"
+      }
+    },
+    "e2e-test": {
+      "withoutCredentials": true,
+      "ios": {
+        "simulator": true
+      },
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://app.dinerai.co.uk"
+      }
     }
   },
   "submit": {

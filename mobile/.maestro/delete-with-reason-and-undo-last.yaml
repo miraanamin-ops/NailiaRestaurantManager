@@ -1,0 +1,33 @@
+# Delete (skip) an item, let it go through, give a reason, then bring it back with the
+# Inbox's Undo (the server's UNDO).
+appId: uk.co.dinerai.app
+name: Delete with a reason, then Undo last
+---
+- runFlow: _log-in.yaml
+- tapOn: "Inbox"
+- extendedWaitUntil:
+    visible: ".* waiting"
+    timeout: 30000
+# Open the first item (its row says "<title>. Open").
+- tapOn:
+    text: '.*\. Open'
+    index: 0
+- tapOn: "Delete"
+- assertVisible: "Deleted."
+# The 5 seconds pass, then the reason buttons show.
+- extendedWaitUntil:
+    visible: "Why not.*"
+    timeout: 15000
+- tapOn:
+    id: "skip-reason-Not now"
+- assertVisible: "Thanks, noted."
+- tapOn:
+    id: inbox-undo-last
+- assertVisible: "Undo your last decision.*"
+# The box's own Undo button (the Inbox's Undo is the first match).
+- tapOn:
+    text: "Undo"
+    index: 1
+- extendedWaitUntil:
+    notVisible: "Undo your last decision.*"
+    timeout: 15000

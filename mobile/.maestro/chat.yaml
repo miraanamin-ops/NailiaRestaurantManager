@@ -1,0 +1,18 @@
+# Send STATUS in Chat (answered by code, no AI) and see the reply.
+appId: uk.co.dinerai.app
+name: Chat
+---
+- runFlow: _log-in.yaml
+- tapOn: "Chat"
+- extendedWaitUntil:
+    visible:
+      id: chat-input
+    timeout: 20000
+- tapOn:
+    id: chat-input
+- inputText: "STATUS"
+- tapOn:
+    id: chat-send
+- extendedWaitUntil:
+    visible: ".*Discount cap.*"
+    timeout: 30000

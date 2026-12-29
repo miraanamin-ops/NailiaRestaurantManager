@@ -301,12 +301,14 @@ export default function Conversation() {
             maxFontSizeMultiplier={1.6}
             style={[styles.input, { color: c.text, backgroundColor: c.card, borderColor: c.border }]}
             accessibilityLabel="Message DinerAI"
+            testID="chat-input"
           />
           <Pressable
             onPress={sendTyped}
             disabled={!text.trim() || Boolean(pending)}
             accessibilityRole="button"
             accessibilityLabel="Send"
+            testID="chat-send"
             style={({ pressed }) => [styles.send, { opacity: !text.trim() || pending ? 0.4 : pressed ? 0.8 : 1 }]}>
             <Icon name="arrow-up" size={22} color={Brand.onSignal} />
           </Pressable>

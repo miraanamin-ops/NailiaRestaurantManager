@@ -1,0 +1,13 @@
+# Where a notification tap lands: the Inbox with its note on top. A real push can't be
+# sent to a simulator, so this opens the same address the tap opens; the push itself is
+# checked by hand on a phone (item 15).
+appId: uk.co.dinerai.app
+name: Notification tap opens the Inbox
+---
+- runFlow: _log-in.yaml
+- openLink: "dinerai://inbox?note=Approved%20from%20a%20notification"
+- extendedWaitUntil:
+    visible: "Approved from a notification"
+    timeout: 15000
+- tapOn: "OK"
+- assertNotVisible: "Approved from a notification"

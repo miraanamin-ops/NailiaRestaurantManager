@@ -18,13 +18,15 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { LockScreen } from '@/components/lock-screen';
 import { Colors } from '@/constants/theme';
 import { decide } from '@/lib/api';
+import { crashReportRestaurant, startCrashReports, wrapRoot } from '@/lib/crash-reports';
 import { onTap } from '@/lib/notifications';
 import { BadgesProvider } from '@/lib/badges';
 import { SessionProvider, useSession } from '@/lib/session';
 
 SplashScreen.preventAutoHideAsync();
+startCrashReports();
 
-export default function RootLayout() {
+function RootLayout() {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const c = Colors[scheme];
@@ -41,8 +43,11 @@ export default function RootLayout() {
   );
 }
 
+export default wrapRoot(RootLayout);
+
 function RootNavigator() {
-  const { loading, signedIn, locked, me, setRestaurantId, stage } = useSession();
+  const { loading, signedIn, locked, me, restaurantId, setRestaurantId, stage } = useSession();
+  useEffect(() => crashReportRestaurant(signedIn ? restaurantId : null), [signedIn, restaurantId]);
   // Geist and Geist Mono (the brand's type): the splash stays up until they're in.
   const [fontsLoaded, fontError] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold, GeistMono_500Medium, GeistMono_600SemiBold });
   const ready = !loading && (fontsLoaded || Boolean(fontError));

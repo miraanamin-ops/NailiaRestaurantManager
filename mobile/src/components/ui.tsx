@@ -113,9 +113,12 @@ export function Button({
   disabled = false,
   icon,
   small = false,
+  testID,
 }: {
   label: string;
   onPress: () => void;
+  /** For the robot tests (.maestro/). */
+  testID?: string;
   kind?: 'main' | 'plain' | 'danger' | 'quiet';
   busy?: boolean;
   disabled?: boolean;
@@ -129,6 +132,7 @@ export function Button({
   const border = main ? Brand.signal : kind === 'quiet' ? 'transparent' : kind === 'danger' ? c.danger : c.border;
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: disabled || busy, busy }}

@@ -310,7 +310,7 @@ export default function Inbox() {
               </T>
             )}
           </View>
-          <Button label="Undo" kind="plain" small icon="arrow-undo" onPress={undoLastDecision} />
+          <Button label="Undo" kind="plain" small icon="arrow-undo" onPress={undoLastDecision} testID="inbox-undo-last" />
         </View>
 
         {note ? (
@@ -390,6 +390,7 @@ export default function Inbox() {
               <Pressable
                 key={r}
                 accessibilityRole="button"
+                testID={`skip-reason-${r}`}
                 onPress={() => {
                   const card = reasonFor;
                   setReasonFor(null);
@@ -408,7 +409,7 @@ export default function Inbox() {
             {pending ? (pending.action === 'approve' ? 'Approved.' : 'Deleted.') : toast}
           </T>
           {pending && (
-            <Pressable onPress={undoPending} hitSlop={12} accessibilityRole="button" style={[styles.undo, { backgroundColor: c.panel }]}>
+            <Pressable onPress={undoPending} hitSlop={12} accessibilityRole="button" testID="inbox-toast-undo" style={[styles.undo, { backgroundColor: c.panel }]}>
               <T kind="mono" style={{ color: c.tint }}>
                 Undo
               </T>
@@ -655,6 +656,7 @@ function EditSheet({ card, onCancel, onSend }: { card: InboxCard | null; onCance
             placeholderTextColor={c.textSecondary}
             style={[styles.input, { color: c.text, borderColor: c.border, backgroundColor: c.card }]}
             accessibilityLabel="What should change"
+            testID="inbox-edit-words"
           />
           <Button label="Rewrite it" icon="sparkles-outline" onPress={() => card && words.trim() && onSend(card, words.trim())} disabled={!words.trim()} />
           <Button label="Cancel" kind="quiet" onPress={onCancel} />

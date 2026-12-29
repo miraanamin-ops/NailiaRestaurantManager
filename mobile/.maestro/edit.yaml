@@ -1,0 +1,24 @@
+# Ask for a change to an item and get the rewritten draft back (one AI rewrite, about
+# a penny). Doesn't approve it.
+appId: uk.co.dinerai.app
+name: Edit
+---
+- runFlow: _log-in.yaml
+- tapOn: "Inbox"
+- extendedWaitUntil:
+    visible: ".* waiting"
+    timeout: 30000
+- tapOn:
+    text: "Edit: .*"
+    index: 0
+- tapOn:
+    id: inbox-edit-words
+- inputText: "make it a little shorter"
+- hideKeyboard
+- tapOn: "Rewrite it"
+# The edit sheet closes once the rewrite is back.
+- extendedWaitUntil:
+    notVisible:
+      id: inbox-edit-words
+    timeout: 90000
+- assertVisible: ".* waiting"
