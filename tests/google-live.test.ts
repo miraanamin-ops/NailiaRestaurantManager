@@ -115,7 +115,7 @@ const restaurant = (id: string, extra: Record<string, unknown>) => ({
   owner_whatsapp: "whatsapp:+447700900111",
   whatsapp_from: "whatsapp:+14155238886",
   opening_hours: { Monday: "12:00 – 22:00", Friday: "18:00 – 02:00" },
-  special_hours: { "2026-12-25": { hours: "Closed" } },
+  special_hours: { "2099-12-25": { hours: "Closed" } },
   menu: [],
   discount_cap_percent: 20,
   send_window_start: "09:00:00",
@@ -347,7 +347,7 @@ describe("posts, hours and performance", () => {
     expect(patches[0].path).toBe("/v1/locations/2");
     const body = patches[0].body as { regularHours: { periods: unknown[] }; specialHours: { specialHourPeriods: unknown[] } };
     expect(body.regularHours.periods).toContainEqual({ openDay: "FRIDAY", openTime: { hours: 18, minutes: 0 }, closeDay: "SATURDAY", closeTime: { hours: 2, minutes: 0 } });
-    expect(body.specialHours.specialHourPeriods).toEqual([{ startDate: { year: 2026, month: 12, day: 25 }, closed: true }]);
+    expect(body.specialHours.specialHourPeriods).toEqual([{ startDate: { year: 2099, month: 12, day: 25 }, closed: true }]);
   });
 
   test("performance numbers are read for the period", async () => {
