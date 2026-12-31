@@ -6,6 +6,7 @@ import { CountUp } from "./_components/count-up";
 import { Gate } from "./_components/gate";
 import { HeroPhone } from "./_components/hero-phone";
 import { ReportPreview } from "./_components/report-preview";
+import { appStoreLinks } from "@/lib/app-stores";
 import { CONTACT_EMAIL, SITE_URL } from "./frame";
 import { LandingFooter, LandingHeader } from "./landing-chrome";
 import "./landing.css";
@@ -113,6 +114,7 @@ function Hero() {
             </a>
           </div>
           <p className="mt-4 font-mono text-[12px] text-fog">{t(h.note)}</p>
+          <StoreButtons />
         </div>
         <HeroPhone phone={site.phone} label={h.phoneLabel} />
       </div>
@@ -452,5 +454,21 @@ function Final() {
         </div>
       </div>
     </section>
+  );
+}
+
+// The app's store buttons (launch checklist item 25), only once APP_STORE_URL or
+// PLAY_STORE_URL is set in Vercel (lib/app-stores.ts).
+function StoreButtons() {
+  const links = appStoreLinks();
+  if (!links.length) return null;
+  return (
+    <div className="mt-6 flex flex-wrap gap-3">
+      {links.map((l) => (
+        <a key={l.href} href={l.href} className="inline-flex items-center justify-center rounded-full border border-ink-700 bg-ink-900 px-5 py-3 text-[14px] font-medium text-mist transition hover:border-fog">
+          {l.label}
+        </a>
+      ))}
+    </div>
   );
 }

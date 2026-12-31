@@ -31,7 +31,7 @@ in this guide that says "send" or "say" means in the app's **Chat** tab.
 ## The DinerAI app
 
 DinerAI runs in its own app for iPhone and Android. It's on its way to the App Store and
-Google Play; log in with the same email and password as on the website. Your brief and
+Google Play; log in with the same email and password as on the website. Once it's in the stores, the download buttons are on dinerai.co.uk and the sign-up page, and a new sign-up on the website gets a welcome email with them. Your brief and
 urgent alerts arrive as notifications.
 
 - **Chat tab**: talk to DinerAI in your own words ("Thursday is quiet"), use commands like

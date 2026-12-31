@@ -4,6 +4,7 @@ import { Check } from "@/app/site/_components/bits";
 import { Wordmark } from "@/app/site/_components/wordmark";
 import { Turnstile } from "@/components/turnstile";
 import { fill, site } from "@/content/site";
+import { appStoreLinks } from "@/lib/app-stores";
 import { onboardingRequiresPayment, PRICE_GBP, publicSignupOpen } from "@/lib/billing/config";
 import { turnstileSiteKey } from "@/lib/turnstile";
 import { startSignup } from "./actions";
@@ -48,6 +49,8 @@ async function Start({ searchParams }: Pick<PageProps<"/start">, "searchParams">
   const open = publicSignupOpen();
   const inviteFirst = !open || Boolean(invite);
   const error = one("error");
+  // The app's store links, once it's in a store (lib/app-stores.ts; launch checklist item 25).
+  const stores = appStoreLinks();
   const input =
     "mt-1.5 w-full rounded-xl border border-ink-700 bg-ink-900 px-4 py-3.5 text-[16px] text-mist placeholder:text-fog/60 outline-none transition focus:border-signal focus:ring-2 focus:ring-signal/30";
   const label = "block text-[14px] font-medium text-mist";
@@ -85,6 +88,19 @@ async function Start({ searchParams }: Pick<PageProps<"/start">, "searchParams">
             </>
           )}
         </p>
+        {stores.length > 0 && (
+          <p className="mt-4 text-[14px] text-fog">
+            Rather sign up on your phone? Get the app:{" "}
+            {stores.map((l, i) => (
+              <span key={l.href}>
+                {i > 0 && " · "}
+                <a href={l.href} className="text-mist underline decoration-signal underline-offset-4">
+                  {l.label}
+                </a>
+              </span>
+            ))}
+          </p>
+        )}
 
         {one("cancelled") && <p className="mt-6 rounded-xl border border-signal/30 bg-signal/10 px-4 py-3 text-[15px] text-mist">{s.cancelled}</p>}
         {error && (

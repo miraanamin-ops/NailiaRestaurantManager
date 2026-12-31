@@ -2,6 +2,7 @@ import "server-only";
 import { waitingSummary, takingsLine } from "@/lib/app/cards";
 import { londonYmd } from "@/lib/clock";
 import { sendOwnerEmail } from "@/lib/email";
+import { appStoreLinks } from "@/lib/app-stores";
 import { ALERT_EMAILS_PER_DAY, alertEmail, briefEmail } from "@/lib/email-backup-rules";
 import { resolveOpener, URGENT_OPENERS, type OpenerRequest } from "@/lib/openers";
 import { DAY, limitKey, overLimit } from "@/lib/rate-limit";
@@ -31,6 +32,7 @@ export async function emailBrief(r: Restaurant, now: Date) {
       waiting: waitingSummary(waiting),
       takings: takingsLine(amount(day(1)), amount(day(8))),
       approvalsUrl: approvalsUrl(r),
+      stores: appStoreLinks(),
     });
     if (!email) return "nothing to email";
     const sent = await sendOwnerEmail(r, { ...email, kind: "brief_backup" });
@@ -50,7 +52,7 @@ export async function emailAlert(restaurantId: string, text: string, request: Op
     const kind = resolveOpener(request, text, { ownerName: r.owner_name, restaurantName: r.name })?.kind;
     if (!kind || !URGENT_OPENERS.has(kind)) return false;
     if (await overLimit([{ key: limitKey("owner-alert-email", r.id), max: ALERT_EMAILS_PER_DAY, windowMs: DAY }])) return false;
-    const sent = await sendOwnerEmail(r, { ...alertEmail({ restaurantName: r.name, text, kind: kind as "review" | "feedback", approvalsUrl: approvalsUrl(r) }), kind: "alert_backup" });
+    const sent = await sendOwnerEmail(r, { ...alertEmail({ restaurantName: r.name, text, kind: kind as "review" | "feedback", approvalsUrl: approvalsUrl(r), stores: appStoreLinks() }), kind: "alert_backup" });
     return sent.delivery === "email";
   } catch (err) {
     console.error("Couldn't email the alert", err);

@@ -28,9 +28,17 @@ function esc(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-function shell(lines: string[], button: { label: string; url: string }, footer: string) {
+type Store = { label: string; href: string };
+
+function shell(lines: string[], button: { label: string; url: string }, footer: string, stores: Store[] = []) {
   const body = lines.map((l) => `<p style="margin:0 0 12px">${esc(l).replace(/\n/g, "<br>")}</p>`).join("");
-  return `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;line-height:1.5;color:#1c1917">${body}<p style="margin:20px 0"><a href="${esc(button.url)}" style="background:#c8f03c;color:#0b0c0a;padding:12px 18px;border-radius:999px;text-decoration:none;font-weight:600">${esc(button.label)}</a></p><p style="margin:24px 0 0;font-size:13px;color:#78716c">${esc(footer)}</p></div>`;
+  const storeLinks = stores.length ? ` ${stores.map((l) => `<a href="${esc(l.href)}" style="color:#78716c">${esc(l.label)}</a>`).join(" · ")}` : "";
+  return `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;line-height:1.5;color:#1c1917">${body}<p style="margin:20px 0"><a href="${esc(button.url)}" style="background:#c8f03c;color:#0b0c0a;padding:12px 18px;border-radius:999px;text-decoration:none;font-weight:600">${esc(button.label)}</a></p><p style="margin:24px 0 0;font-size:13px;color:#78716c">${esc(footer)}${storeLinks}</p></div>`;
+}
+
+// The app's store links under the footer, once it's in a store (lib/app-stores.ts).
+function storeText(stores: Store[] = []) {
+  return stores.length ? `\n${stores.map((l) => `${l.label}: ${l.href}`).join("\n")}` : "";
 }
 
 const FOOTER = "You're getting this by email because DinerAI couldn't reach you in the app. Install the DinerAI app and turn on notifications to get these on your phone instead.";
@@ -41,6 +49,7 @@ export type BriefEmailInput = {
   waiting: { count: number; line: string };
   takings: { amount: string; change: string | null } | null;
   approvalsUrl: string;
+  stores?: Store[];
 };
 
 // The brief as an email: who it's for, yesterday's takings, what's waiting. Null on a
@@ -57,13 +66,13 @@ export function briefEmail(b: BriefEmailInput): { subject: string; text: string;
   ];
   const button = { label: b.waiting.count ? "Open your approvals" : "Open DinerAI", url: b.approvalsUrl };
   const subject = b.waiting.count ? `${b.restaurantName}: ${b.waiting.count} to approve this morning` : `${b.restaurantName}: yesterday's takings`;
-  return { subject, text: `${lines.join("\n\n")}\n\n${button.label}: ${button.url}\n\n${FOOTER}`, html: shell(lines, button, FOOTER) };
+  return { subject, text: `${lines.join("\n\n")}\n\n${button.label}: ${button.url}\n\n${FOOTER}${storeText(b.stores)}`, html: shell(lines, button, FOOTER, b.stores) };
 }
 
 // An urgent alert as an email: the alert's own words, without WhatsApp's marks.
-export function alertEmail(a: { restaurantName: string; text: string; kind: "review" | "feedback"; approvalsUrl: string }) {
+export function alertEmail(a: { restaurantName: string; text: string; kind: "review" | "feedback"; approvalsUrl: string; stores?: Store[] }) {
   const words = plainText(a.text);
   const subject = a.kind === "review" ? `${a.restaurantName}: a poor review needs you` : `${a.restaurantName}: a customer wasn't happy`;
   const button = { label: "Open your approvals", url: a.approvalsUrl };
-  return { subject, text: `${words}\n\n${button.label}: ${button.url}\n\n${FOOTER}`, html: shell(words.split(/\n{2,}/), button, FOOTER) };
+  return { subject, text: `${words}\n\n${button.label}: ${button.url}\n\n${FOOTER}${storeText(a.stores)}`, html: shell(words.split(/\n{2,}/), button, FOOTER, a.stores) };
 }

@@ -135,3 +135,36 @@ describe("the morning brief", () => {
     expect(briefEmails).toHaveLength(1);
   });
 });
+
+describe("the app's store links (launch checklist item 25)", () => {
+  const stores = [{ label: "App Store (iPhone)", href: "https://apps.apple.com/gb/app/id1" }];
+
+  test("only https addresses count, and nothing shows until one is set", async () => {
+    const { appStoreLinks } = await import("@/lib/app-stores");
+    expect(appStoreLinks({})).toEqual([]);
+    expect(appStoreLinks({ APP_STORE_URL: "http://x", PLAY_STORE_URL: "https://play.google.com/store/apps/details?id=uk.co.dinerai.app" })).toEqual([
+      { label: "Google Play (Android)", href: "https://play.google.com/store/apps/details?id=uk.co.dinerai.app" },
+    ]);
+  });
+
+  test("the welcome email: none until the app is in a store, then a button per store", async () => {
+    const { welcomeEmail } = await import("@/lib/app-stores");
+    const w = { ownerName: "Sam Khan", restaurantName: "Rose & Thyme", setupUrl: "https://app.test/onboarding" };
+    expect(welcomeEmail({ ...w, links: [] })).toBeNull();
+    const e = welcomeEmail({ ...w, links: stores })!;
+    expect(e.subject).toBe("Welcome to DinerAI: get the app");
+    expect(e.text).toContain("Welcome to DinerAI, Sam.");
+    expect(e.text).toContain("App Store (iPhone): https://apps.apple.com/gb/app/id1");
+    expect(e.html).toContain('href="https://apps.apple.com/gb/app/id1"');
+    expect(e.html).toContain("Rose &amp; Thyme");
+  });
+
+  test("the brief and alert emails list the stores under the footer when set", () => {
+    const base = { restaurantName: "Ember", ownerName: "Sam", approvalsUrl: "https://app.test/approvals" };
+    const b = briefEmail({ ...base, waiting: { count: 1, line: "1 Google post" }, takings: null, stores })!;
+    expect(b.text.endsWith("App Store (iPhone): https://apps.apple.com/gb/app/id1")).toBe(true);
+    expect(b.html).toContain('href="https://apps.apple.com/gb/app/id1"');
+    expect(briefEmail({ ...base, waiting: { count: 1, line: "1 Google post" }, takings: null })!.text).not.toContain("App Store");
+    expect(alertEmail({ ...base, text: "⭐ A 1-star review", kind: "review", stores }).text).toContain("App Store (iPhone): https://apps.apple.com/gb/app/id1");
+  });
+});
