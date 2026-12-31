@@ -19,7 +19,8 @@ const PROVIDERS: { name: string; does: string; where: string }[] = [
   { name: "Twilio", does: "WhatsApp messages between you and DinerAI", where: "US" },
   { name: "Stripe", does: "card payments for subscriptions", where: "EU and US" },
   { name: "Apple, Google and RevenueCat", does: "the app stores and in-app subscriptions", where: "US" },
-  { name: "Expo", does: "delivers app notifications", where: "US" },
+  { name: "Expo", does: "builds the app and delivers its notifications", where: "US" },
+  { name: "Sentry", does: "crash reports from the app, with personal details removed", where: "EU (Germany)" },
   { name: "Google", does: "your Google Business Profile, maps and place search, when you connect them", where: "US" },
   { name: "Cloudflare", does: "protects our forms from bots", where: "worldwide" },
 ];
@@ -49,9 +50,42 @@ export default function SitePrivacy() {
           When you sign up we collect your name, email address, mobile number, a password (stored scrambled, never readable) and details about your
           restaurant (such as its address, opening hours, menu, prices, dish costs and photos, some of which we copy from your public Google listing and
           website). We keep the messages you send DinerAI, your approvals and edits, and a log of what was sent, so the service works and you can see and
-          undo what happened. If you use the app we keep your device&apos;s notification token. We use this to run the service for you and to contact you
-          about it. The legal basis is our contract with you.
+          undo what happened. We use this to run the service for you and to contact you about it. The legal basis is our contract with you.
         </p>
+
+        <h2 className={h2}>The DinerAI app</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li className={li}>
+            <strong>Notifications:</strong> we keep your phone&apos;s notification token so we can send your morning brief and urgent alerts. Logging out
+            removes it.
+          </li>
+          <li className={li}>
+            <strong>Sign in with Apple or Google:</strong> we receive your name and email address from Apple or Google (with Apple you can hide your email,
+            and we then get a private relay address). We never see your Apple or Google password.
+          </li>
+          <li className={li}>
+            <strong>Face ID, Touch ID and fingerprint:</strong> the lock is checked by your phone. We never receive your face or fingerprint.
+          </li>
+          <li className={li}>
+            <strong>Photos, camera and files:</strong> only what you choose to send us, such as a dish photo or a till report.
+          </li>
+          <li className={li}>
+            <strong>Subscriptions in the app:</strong> paid through the App Store or Google Play. Apple or Google handle your payment details; we and
+            RevenueCat only learn whether your subscription is active and when it renews.
+          </li>
+          <li className={li}>
+            <strong>Crash reports:</strong> if the app crashes, it sends Sentry the error, the screen it happened on, the app version and the phone model.
+            Email addresses, phone numbers, links, what was on screen and what you typed are removed first.
+          </li>
+          <li className={li}>
+            <strong>No tracking:</strong> the app has no advertising and doesn&apos;t track you across other apps or websites.
+          </li>
+          <li className={li}>
+            <strong>Deleting your account:</strong> in the app, More &gt; Delete account. Sending stops at once; after 24 hours (in case you change your
+            mind) you get a copy of your data and then everything is deleted. A subscription through the App Store or Google Play has to be cancelled
+            there.
+          </li>
+        </ul>
 
         <h2 className={h2}>Sales figures and till reports</h2>
         <p className={p}>
