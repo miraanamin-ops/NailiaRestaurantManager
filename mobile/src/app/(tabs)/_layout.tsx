@@ -11,7 +11,7 @@ export default function TabLayout() {
   const c = usePalette();
   const badges = useBadges();
   return (
-    <NativeTabs tintColor={c.tint} backgroundColor={c.card} labelVisibilityMode="labeled">
+    <NativeTabs tintColor={c.tint} backgroundColor={c.card} labelVisibilityMode="labeled" indicatorColor={c.signalSoft}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Today</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'sun.max', selected: 'sun.max.fill' }} md="today" />
