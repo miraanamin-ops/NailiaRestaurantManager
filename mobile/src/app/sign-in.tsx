@@ -3,7 +3,7 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button, Card, Logo, Screen, T, usePalette } from '@/components/ui';
@@ -42,6 +42,7 @@ export default function SignIn() {
       setBusy(false);
     }
   }
+  const passwordBox = useRef<ComponentRef<typeof TextInput>>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -82,6 +83,8 @@ export default function SignIn() {
             keyboardType="email-address"
             textContentType="username"
             returnKeyType="next"
+            onSubmitEditing={() => passwordBox.current?.focus()}
+            submitBehavior="submit"
             placeholder="you@restaurant.co.uk"
             placeholderTextColor={c.textSecondary}
             accessibilityLabel="Email"
@@ -94,6 +97,7 @@ export default function SignIn() {
             style={input}
             value={password}
             onChangeText={setPassword}
+            ref={passwordBox}
             secureTextEntry
             autoComplete="current-password"
             textContentType="password"

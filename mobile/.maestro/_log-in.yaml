@@ -12,6 +12,8 @@ appId: uk.co.dinerai.app
 - tapOn:
     id: sign-in-email
 - inputText: ${MAESTRO_DINERAI_EMAIL}
+# Close the keyboard first: a tap while it's moving lands in the wrong box.
+- hideKeyboard
 - tapOn:
     id: sign-in-password
 - inputText: ${MAESTRO_DINERAI_PASSWORD}
