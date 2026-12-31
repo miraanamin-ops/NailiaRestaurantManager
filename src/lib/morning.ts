@@ -17,6 +17,8 @@ import type { MorningStep } from "@/lib/queue/rules";
 import { createReport, reportPeriod } from "@/lib/report/build";
 import { deliverMonthlyReport, makeMonthlyIfDue, monthlyForBrief } from "@/lib/report/monthly";
 import { processQueue } from "@/lib/send";
+import { emailBrief } from "@/lib/email-backup";
+import { needsEmailBackup } from "@/lib/email-backup-rules";
 import type { ReportData } from "@/lib/report/types";
 import { simulatedLabel, simulationOn } from "@/lib/simulation-rules";
 import { appUrl, getSupabase, type Restaurant } from "@/lib/supabase";
@@ -83,7 +85,7 @@ export async function runMorningStep(
   step: MorningStep,
   now: Date,
   carry: MorningCarry = {},
-): Promise<{ done: string; carry: MorningCarry; brief?: unknown }> {
+): Promise<{ done: string; carry: MorningCarry; brief?: unknown; email?: string }> {
   const today = londonYmd(now);
   const weekday = londonWeekday(now);
   const silent = async () => {}; // drafts made here are held for the brief, not messaged
@@ -164,6 +166,10 @@ export async function runMorningStep(
         console.error("App brief notification failed; using WhatsApp", err);
         return false;
       });
+      // No phone to buzz and no WhatsApp to send it on now: the brief also goes by
+      // email (lib/email-backup.ts), so an owner without the app still sees it.
+      const route = !channel ? "none" : channel.to === APP_ADDRESS ? "app" : !(await canMessageFreely(fresh, simulating ? new Date() : now)) ? "held" : "whatsapp";
+      const emailed = !simulating && needsEmailBackup({ pushed, route }) ? await emailBrief(fresh, now) : null;
       if (pushed) {
         brief = "sent to the app";
       }
@@ -187,7 +193,7 @@ export async function runMorningStep(
         if (month.report) await deliverMonthlyReport(fresh, month.report, { whatsapp: true, email: false });
       }
       await setFields(fresh, { last_brief_on: today, morning_failures: 0, morning_failed_on: null, morning_lock_until: null });
-      return { done: "brief", carry, brief };
+      return { done: "brief", carry, brief, ...(emailed ? { email: emailed } : {}) };
     }
   }
 }

@@ -40,7 +40,12 @@ export async function messageOwner(
   if (channel.to === APP_ADDRESS) {
     if (opener && text) {
       const { pushInsteadOfWhatsApp } = await import("@/lib/push");
-      await pushInsteadOfWhatsApp(channel.restaurantId, text, opener).catch((err) => console.error("App notification failed", err));
+      const pushed = await pushInsteadOfWhatsApp(channel.restaurantId, text, opener).catch((err) => {
+        console.error("App notification failed", err);
+        return false;
+      });
+      // No phone with the app: an urgent alert also goes by email (lib/email-backup.ts).
+      if (!pushed) await (await import("@/lib/email-backup")).emailAlert(channel.restaurantId, text, opener);
     }
     const onScreen = withButtons === true ? ((await (await import("@/lib/drafts")).getActiveDraft(channel.restaurantId))?.id ?? null) : null;
     const m = appMedia(text, mediaUrl, mediaCaption);
@@ -58,7 +63,11 @@ export async function messageOwner(
   }
   if (opener && (text || mediaUrl) && !isPlaceholderNumber(channel.to)) {
     const { sendOrHold } = await import("@/lib/outbox");
-    if (!(await sendOrHold(channel, { text, withButtons, mediaUrl, mediaCaption }, opener))) return;
+    if (!(await sendOrHold(channel, { text, withButtons, mediaUrl, mediaCaption }, opener))) {
+      // Held for WhatsApp's 24-hour window: an urgent alert also goes by email.
+      if (text) await (await import("@/lib/email-backup")).emailAlert(channel.restaurantId, text, opener);
+      return;
+    }
   }
   if (mediaUrl) await sendAndLog(channel, () => sendImage(channel.from, channel.to, mediaUrl, mediaCaption), "[image] " + mediaCaption);
   if (!text) return;
