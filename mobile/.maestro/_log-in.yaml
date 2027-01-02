@@ -1,25 +1,29 @@
-# Shared: open the app fresh and log in with the reviewer login (only sees Ember & Spice,
-# the demo restaurant). Used by every other flow.
+# Shared: open the app and make sure it's logged in with the reviewer login (only sees
+# Ember & Spice, the demo restaurant). Used by every other flow. It stays logged in
+# between flows: the site allows 8 logins per email in 15 minutes, and six flows each
+# logging in from scratch (plus retries) went over it.
 appId: uk.co.dinerai.app
 ---
-- launchApp:
-    clearState: true
-    clearKeychain: true
+- launchApp
 - extendedWaitUntil:
-    visible:
-      id: sign-in-email
+    visible: "Today|Log in"
     timeout: 30000
-- tapOn:
-    id: sign-in-email
-- inputText: ${MAESTRO_DINERAI_EMAIL}
-# Close the keyboard first: a tap while it's moving lands in the wrong box.
-- hideKeyboard
-- tapOn:
-    id: sign-in-password
-- inputText: ${MAESTRO_DINERAI_PASSWORD}
-- hideKeyboard
-- tapOn:
-    id: sign-in-submit
+- runFlow:
+    when:
+      visible:
+        id: sign-in-email
+    commands:
+      - tapOn:
+          id: sign-in-email
+      - inputText: ${MAESTRO_DINERAI_EMAIL}
+      # Close the keyboard first: a tap while it's moving lands in the wrong box.
+      - hideKeyboard
+      - tapOn:
+          id: sign-in-password
+      - inputText: ${MAESTRO_DINERAI_PASSWORD}
+      - hideKeyboard
+      - tapOn:
+          id: sign-in-submit
 # Notifications permission (first launch on a new phone).
 - runFlow:
     when:
@@ -29,3 +33,5 @@ appId: uk.co.dinerai.app
 - extendedWaitUntil:
     visible: "Inbox"
     timeout: 30000
+# Start each flow from Today.
+- tapOn: "Today"

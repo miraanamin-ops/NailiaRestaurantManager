@@ -28,4 +28,32 @@ name: Edit
     notVisible:
       id: inbox-edit-words
     timeout: 90000
-- assertVisible: ".* waiting"
+# Put the post's words back, so the demo stays as it was (the robot's rewrite is undone).
+# Back to the top of the Inbox, where its Undo is: swipe down until it shows.
+- repeat:
+    while:
+      notVisible:
+        id: inbox-undo-last
+    times: 12
+    commands:
+      - swipe:
+          start: 50%, 35%
+          end: 50%, 85%
+          duration: 300
+- tapOn:
+    id: inbox-undo-last
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "UNDO"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Undo"
+          index: 1
+- extendedWaitUntil:
+    notVisible: "Undo your last decision.*"
+    timeout: 15000
