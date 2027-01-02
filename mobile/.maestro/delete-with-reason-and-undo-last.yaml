@@ -8,11 +8,17 @@ name: Delete with a reason, then Undo last
 - extendedWaitUntil:
     visible: ".* waiting"
     timeout: 30000
-# Open the first item (its row says "<title>. Open").
+# Work on an idea (they have a delete button on the closed row), never the demo rota or a question.
+- scrollUntilVisible:
+    element: "(?i)ideas.*"
+    direction: DOWN
+# The idea's own delete button on its closed row.
+- scrollUntilVisible:
+    element: "Delete: .*"
+    direction: DOWN
 - tapOn:
-    text: '.*\. Open'
+    text: "Delete: .*"
     index: 0
-- tapOn: "Delete"
 - assertVisible: "Deleted."
 # The 5 seconds pass, then the reason buttons show.
 - extendedWaitUntil:

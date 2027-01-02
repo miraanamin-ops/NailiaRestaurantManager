@@ -11,7 +11,7 @@ import { normaliseWhatsApp } from "@/lib/onboarding/steps";
 import { createRestaurantFromSignup, getRestaurant, restaurantsForEmail, updateRestaurantFields } from "@/lib/onboarding/store";
 import { startOnboarding } from "@/lib/onboarding/sessions";
 import { DAY, limitKey, MINUTE, overLimit, type Limit } from "@/lib/rate-limit";
-import type { Restaurant } from "@/lib/supabase";
+import { appUrl, type Restaurant } from "@/lib/supabase";
 
 // Signing up a restaurant: one set of rules for the website (/start, app/start/actions.ts)
 // and the app (/api/app/signup). Each front door only adds its own login session
@@ -154,6 +154,9 @@ export async function signUpRestaurant(raw: SignupInput): Promise<SignupOutcome>
     ...(referrer && referrer.id !== restaurant.id && !restaurant.referred_by ? { referred_by: referrer.id } : {}),
   };
   const where = input.channel === "app" ? " in the app" : "";
+  // Signed up on the website: an email with the app's store buttons, once it's in a
+  // store (lib/app-stores.ts). Never holds up the sign-up.
+  if (input.channel === "web" && plan.kind === "new") await sendWelcome(restaurant, input.ownerName).catch((err) => console.error("Welcome email failed", err));
   if (referrer) {
     await logAction({ restaurantId: restaurant.id, actor: "owner", action: "billing", detail: `Recommended by ${referrer.name} (code ${referrer.referral_code})`, data: { referrer: referrer.id } }).catch(() => {});
   }
@@ -167,4 +170,13 @@ export async function signUpRestaurant(raw: SignupInput): Promise<SignupOutcome>
   }
   const updated = await updateRestaurantFields(restaurant.id, accepted);
   return { kind: "pay", restaurant: updated, brandNew };
+}
+
+// The welcome email (launch checklist item 25): get the app. Nothing until a store link is set.
+async function sendWelcome(restaurant: Restaurant, ownerName: string) {
+  const { appStoreLinks, welcomeEmail } = await import("@/lib/app-stores");
+  const email = welcomeEmail({ ownerName, restaurantName: restaurant.name, links: appStoreLinks(), setupUrl: `${appUrl()}/onboarding` });
+  if (!email) return;
+  const { sendOwnerEmail } = await import("@/lib/email");
+  await sendOwnerEmail(restaurant, { ...email, kind: "welcome" });
 }

@@ -11,6 +11,7 @@ import { GeistMono_600SemiBold } from '@expo-google-fonts/geist-mono/600SemiBold
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -99,6 +100,8 @@ function RootNavigator() {
           <Stack.Screen name="sign-up" />
         </Stack.Protected>
       </Stack>
+      {/* Dark clock and battery icons on a light screen, light ones in dark mode (Android's default was white on white). */}
+      <StatusBar style="auto" />
       {signedIn && locked && <LockScreen />}
     </>
   );

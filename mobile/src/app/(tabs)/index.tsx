@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
   list: { gap: Space.m, padding: Space.m, paddingTop: Space.xs, paddingBottom: Space.xl * 2, width: '100%', maxWidth: MaxWidth, alignSelf: 'center' },
   hello: { gap: Space.s, marginBottom: Space.xs },
   helloTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Space.s },
-  between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Space.s },
+  between: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Space.s },
   row: { flexDirection: 'row', alignItems: 'center', gap: Space.s + 2 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: Space.s },
   tile: { flexGrow: 1, flexBasis: '45%', gap: Space.s, borderWidth: StyleSheet.hairlineWidth, borderLeftWidth: 3, borderRadius: 14, padding: Space.s + 4 },

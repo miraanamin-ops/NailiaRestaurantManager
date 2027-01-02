@@ -8,6 +8,13 @@ name: Edit
 - extendedWaitUntil:
     visible: ".* waiting"
     timeout: 30000
+# Work on a Google post, never the demo rota or a question.
+- scrollUntilVisible:
+    element: "(?i)google posts.*"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Edit: .*"
+    direction: DOWN
 - tapOn:
     text: "Edit: .*"
     index: 0
