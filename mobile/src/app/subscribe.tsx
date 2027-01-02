@@ -1,23 +1,21 @@
 // "Start your free month" (phase 4): the App Store / Google Play subscription. First
 // month free, then the store's monthly price (shown, as Apple and Google require; the
-// website's prices and payment are never shown or linked here). On iPhone that's all (no
-// offer code: the owner's call, 12 Nov); on Android FOUNDER is checked by our server,
-// then Google's founder offer is bought. Once the store tells our server (a few seconds), the restaurant
-// moves on to setup with Dina by itself.
+// website's prices and payment are never shown or linked here). No offer codes on either
+// phone: FOUNDER is for website sign-ups only (the owner's call, 10 Dec). Once the store
+// tells our server (a few seconds), the restaurant moves on to setup with Dina by itself.
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 
-import { Button, Card, IconTile, ListRow, Logo, Pill, Screen, T, usePalette } from '@/components/ui';
-import { Space, TapHeight } from '@/constants/theme';
-import { API_URL, founderCode } from '@/lib/api';
+import { Button, Card, IconTile, ListRow, Logo, Pill, Screen, T } from '@/components/ui';
+import { Space } from '@/constants/theme';
+import { API_URL } from '@/lib/api';
 import { buy, monthlyPlan, purchasesReady, restore, type Plan } from '@/lib/purchases';
 import { useSession } from '@/lib/session';
 
 const WAIT_MS = 45_000;
 
 export default function Subscribe() {
-  const c = usePalette();
   const { restaurantId, me, reloadMe, signOut } = useSession();
   const name = me?.restaurants.find((r) => r.id === restaurantId)?.name ?? 'your restaurant';
   const [plan, setPlan] = useState<Plan | null>(null);
@@ -25,8 +23,6 @@ export default function Subscribe() {
   const [busy, setBusy] = useState(false);
   const [waiting, setWaiting] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const [code, setCode] = useState('');
-  const [showCode, setShowCode] = useState(false);
   const stopWaiting = useRef(false);
 
   useEffect(() => {
@@ -65,23 +61,6 @@ export default function Subscribe() {
       if (await buy(restaurantId, plan, useFounder)) await waitForServer();
     } catch {
       setNote('That didn’t go through, and you haven’t been charged. Please try again.');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  // Android only: our server checks FOUNDER, then Google's founder offer is bought.
-  async function useCode() {
-    if (!restaurantId) return;
-    setBusy(true);
-    try {
-      const out = await founderCode(restaurantId, code);
-      if (!out.ok) return setNote(out.reason);
-      if (!plan?.founder) return setNote('The founder offer isn’t available on this phone yet. Carry on without it, or ask us at hello@dinerai.co.uk.');
-      setBusy(false);
-      await start(true);
-    } catch {
-      setNote('Couldn’t check that code. Please try again.');
     } finally {
       setBusy(false);
     }
@@ -157,26 +136,6 @@ export default function Subscribe() {
       {purchasesReady() && !waiting && (
         <>
           {/* FOUNDER is Android only: on iPhone it's the free month, then the monthly price (the owner's call, 12 Nov). */}
-          {Platform.OS === 'android' &&
-            (showCode ? (
-              <Card>
-                <T kind="small" quiet>
-                  Your code
-                </T>
-                <TextInput
-                  value={code}
-                  onChangeText={setCode}
-                  autoCapitalize="characters"
-                  placeholder="FOUNDER"
-                  placeholderTextColor={c.textSecondary}
-                  style={[styles.input, { color: c.text, borderColor: c.border, backgroundColor: c.card }]}
-                  accessibilityLabel="Offer code"
-                />
-                <Button label="Use this code" onPress={useCode} busy={busy} disabled={!code.trim()} />
-              </Card>
-            ) : (
-              <Button label="I have an offer code" kind="plain" onPress={() => setShowCode(true)} />
-            ))}
           <Button label="Restore a purchase" kind="plain" onPress={restoreIt} disabled={busy} />
         </>
       )}
@@ -193,6 +152,5 @@ export default function Subscribe() {
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: Space.s },
   center: { textAlign: 'center' },
-  input: { minHeight: TapHeight, borderWidth: 1, borderRadius: 12, paddingHorizontal: Space.m, fontSize: 17 },
   links: { flexDirection: 'row', justifyContent: 'center', gap: Space.s },
 });

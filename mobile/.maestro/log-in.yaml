@@ -2,6 +2,10 @@
 appId: uk.co.dinerai.app
 name: Log in and out
 ---
+# This one starts from a fresh install, logged out.
+- launchApp:
+    clearState: true
+    clearKeychain: true
 - runFlow: _log-in.yaml
 - assertVisible: "Today"
 - assertVisible: "Inbox"
@@ -11,10 +15,19 @@ name: Log in and out
 - scrollUntilVisible:
     element: "Log out"
 - tapOn: "Log out"
-# The confirm box: its own "Log out" button.
-- tapOn:
-    text: "Log out"
-    index: 1
+# The confirm box's own button: "LOG OUT" on Android, "Log out" on iPhone (the page's button is the first match).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "LOG OUT"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Log out"
+          index: 1
 - extendedWaitUntil:
     visible:
       id: sign-in-email

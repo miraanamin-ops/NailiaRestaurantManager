@@ -27,13 +27,33 @@ name: Delete with a reason, then Undo last
 - tapOn:
     id: "skip-reason-Not now"
 - assertVisible: "Thanks, noted."
+# Back to the top of the Inbox, where its Undo is: swipe down until it shows.
+- repeat:
+    while:
+      notVisible:
+        id: inbox-undo-last
+    times: 12
+    commands:
+      - swipe:
+          start: 50%, 35%
+          end: 50%, 85%
+          duration: 300
 - tapOn:
     id: inbox-undo-last
 - assertVisible: "Undo your last decision.*"
 # The box's own Undo button (the Inbox's Undo is the first match).
-- tapOn:
-    text: "Undo"
-    index: 1
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "UNDO"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Undo"
+          index: 1
 - extendedWaitUntil:
     notVisible: "Undo your last decision.*"
     timeout: 15000
